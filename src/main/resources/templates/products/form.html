@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sản phẩm')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4" style="max-width: 900px;">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card p-4">
+        <h1 class="page-title mb-3" th:text="${form.id == null} ? 'Thêm sản phẩm' : 'Sửa sản phẩm'">Sản phẩm</h1>
+        <form th:action="@{/products/save}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" th:field="*{image}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Mã hàng *</label>
+                    <input class="form-control text-uppercase" th:field="*{sku}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{sku}"></div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Tên sản phẩm *</label>
+                    <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Loại *</label>
+                    <select class="form-select" th:field="*{categoryId}" th:errorclass="is-invalid">
+                        <option value="">-- Chọn loại --</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Loại</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{categoryId}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Giá bán (đồng) *</label>
+                    <input class="form-control" type="number" min="1000" step="1000" th:field="*{price}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{price}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Đơn vị tính *</label>
+                    <input class="form-control" th:field="*{unit}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{unit}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tồn kho ban đầu *</label>
+                    <input class="form-control" type="number" min="0" th:field="*{stock}" th:errorclass="is-invalid"
+                           th:readonly="${form.id != null}">
+                    <div class="invalid-feedback" th:errors="*{stock}"></div>
+                    <div class="form-text" th:if="${form.id != null}">Thay đổi tồn kho bằng chức năng "Nhập kho".</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Ngưỡng cảnh báo sắp hết *</label>
+                    <input class="form-control" type="number" min="0" th:field="*{minStock}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{minStock}"></div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" th:field="*{active}">
+                        <label class="form-check-label" th:for="${#ids.prev('active')}">Đang kinh doanh</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" rows="3" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}"></div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Ảnh sản phẩm (JPG, PNG, WEBP; tối đa 2MB)</label>
+                    <input class="form-control" type="file" name="imageFile" accept="image/*">
+                </div>
+                <div class="col-md-4" th:if="${form.image}">
+                    <img class="product-image-lg" style="max-height: 100px;" th:src="@{/uploads/{f}(f=${form.image})}" alt="">
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Lưu</button>
+                <a class="btn btn-outline-secondary" th:href="${form.id == null} ? @{/products} : @{/products/{id}(id=${form.id})}">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

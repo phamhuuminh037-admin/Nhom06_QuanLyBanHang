@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Khách hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="mb-3"><a th:href="@{/customers}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Danh sách khách hàng</a></div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <h1 class="h4 mb-1" th:text="${customer.fullName}">Tên</h1>
+                <span th:unless="${customer.active}" class="badge text-bg-secondary mb-2">Đã ẩn</span>
+                <dl class="mb-3">
+                    <dt>Số điện thoại</dt><dd th:text="${customer.phone}"></dd>
+                    <dt>Email</dt><dd th:text="${customer.email} ?: '—'"></dd>
+                    <dt>Địa chỉ</dt><dd th:text="${customer.address} ?: '—'"></dd>
+                    <dt>Ghi chú</dt><dd th:text="${customer.note} ?: '—'"></dd>
+                    <dt>Ngày tạo</dt><dd th:text="${@fmt.date(customer.createdAt)}"></dd>
+                </dl>
+                <div class="d-grid gap-2">
+                    <form th:if="${customer.active}" th:action="@{/orders/new/customer}" method="post">
+                        <input type="hidden" name="customerId" th:value="${customer.id}">
+                        <button class="btn btn-primary w-100"><i class="bi bi-cart-plus"></i> Lập đơn cho khách này</button>
+                    </form>
+                    <a class="btn btn-outline-primary" th:href="@{/customers/{id}/edit(id=${customer.id})}"><i class="bi bi-pencil"></i> Sửa thông tin</a>
+                    <form sec:authorize="hasRole('ADMIN')" th:action="@{/customers/{id}/toggle(id=${customer.id})}" method="post">
+                        <button class="btn w-100" th:classappend="${customer.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                th:text="${customer.active} ? 'Ẩn khách hàng' : 'Hiện lại khách hàng'"
+                                onclick="return confirm('Xác nhận?')">Ẩn</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="row g-3 mb-3">
+                <div class="col-6"><div class="card stat-card p-3">
+                    <div class="text-muted small">Số đơn (không tính đơn hủy)</div>
+                    <div class="value" th:text="${orderCount}">0</div></div></div>
+                <div class="col-6"><div class="card stat-card p-3">
+                    <div class="text-muted small">Tổng giá trị đơn</div>
+                    <div class="value text-success" th:text="${@fmt.money(totalSpent)}">0 ₫</div></div></div>
+            </div>
+            <div class="card">
+                <div class="card-header bg-white fw-semibold">Lịch sử mua hàng</div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                        <tr><th>Mã đơn</th><th>Ngày lập</th><th>Kênh</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${orders}">
+                            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.code}">DH</a></td>
+                            <td th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                            <td th:text="${o.channel.label}"></td>
+                            <td class="money" th:text="${@fmt.money(o.totalAmount)}"></td>
+                            <td><span th:replace="~{fragments :: orderStatus(${o.status})}"></span></td>
+                        </tr>
+                        <tr th:if="${orders.isEmpty()}"><td colspan="5" class="text-center text-muted py-3">Chưa có đơn hàng</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

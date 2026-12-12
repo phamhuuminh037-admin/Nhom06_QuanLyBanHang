@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+uploads/
+logs/
+*.log
+.env
+
+# Cau hinh sinh tu dong cua cong cu Copilot modernize, khong thuoc do an
+.github/modernize/

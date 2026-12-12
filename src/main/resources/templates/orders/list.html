@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đơn hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container-fluid py-4">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="page-title">Đơn hàng</h1>
+        <a class="btn btn-primary" th:href="@{/orders/new}"><i class="bi bi-cart-plus"></i> Lập đơn mới</a>
+    </div>
+
+    <form class="card card-body mb-3" th:action="@{/orders}" method="get">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small">Mã đơn, tên hoặc SĐT khách</label>
+                <input class="form-control" name="keyword" th:value="${keyword}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small">Trạng thái</label>
+                <select class="form-select" name="status">
+                    <option value="">Tất cả</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}">TT</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-dark flex-fill"><i class="bi bi-search"></i> Lọc</button>
+                <a class="btn btn-outline-secondary" th:href="@{/orders}"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>Mã đơn</th><th>Ngày lập</th><th>Khách hàng</th><th>Kênh</th>
+                    <th class="text-end">Tổng tiền</th><th>Trạng thái</th><th>Người lập</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders.content}">
+                    <td><a class="fw-semibold" th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.code}">DH</a></td>
+                    <td th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                    <td>
+                        <div th:text="${o.customer.fullName}">Khách</div>
+                        <div class="small text-muted" th:text="${o.customer.phone}"></div>
+                    </td>
+                    <td th:text="${o.channel.label}"></td>
+                    <td class="money fw-semibold" th:text="${@fmt.money(o.totalAmount)}"></td>
+                    <td><span th:replace="~{fragments :: orderStatus(${o.status})}"></span></td>
+                    <td class="small" th:text="${o.createdBy.fullName}"></td>
+                </tr>
+                <tr th:if="${orders.content.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Không có đơn hàng</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white">
+            <nav th:replace="~{fragments :: pagination(${orders})}"></nav>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

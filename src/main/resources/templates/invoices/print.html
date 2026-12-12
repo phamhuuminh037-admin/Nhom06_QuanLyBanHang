@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Hóa đơn ' + ${invoice.invoiceNo}">Hóa đơn</title>
+    <style>
+        /* Khổ A5 đứng; trình duyệt tự co nếu in giấy khác */
+        @page { size: A5 portrait; margin: 10mm; }
+        body { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; color: #000; margin: 0; }
+        .sheet { max-width: 148mm; margin: 0 auto; padding: 8mm; }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        h1 { font-size: 18px; margin: 6px 0 2px; }
+        .shop { font-size: 15px; font-weight: bold; }
+        .muted { color: #444; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { padding: 4px 3px; }
+        .items th { border-bottom: 1px solid #000; text-align: left; }
+        .items td { border-bottom: 1px dashed #999; }
+        .totals td { padding: 2px 3px; }
+        .grand td { font-size: 14px; font-weight: bold; border-top: 1px solid #000; }
+        .stamp { display: inline-block; border: 2px solid; padding: 2px 8px; font-weight: bold; margin-top: 6px; }
+        .paid { color: #198754; } .unpaid { color: #dc3545; }
+        .toolbar { text-align: center; margin: 12px; }
+        @media print { .toolbar { display: none; } }
+    </style>
+</head>
+<body>
+<div class="toolbar">
+    <button onclick="window.print()">🖨 In hóa đơn</button>
+    <button onclick="window.close()">Đóng</button>
+</div>
+
+<div class="sheet">
+    <div class="center">
+        <div class="shop" th:text="${shopName}">Cửa hàng</div>
+        <div class="muted" th:text="${shopAddress}">Địa chỉ</div>
+        <div class="muted" th:text="'ĐT: ' + ${shopPhone}">ĐT</div>
+        <h1>HÓA ĐƠN BÁN HÀNG</h1>
+        <div>Số: <b th:text="${invoice.invoiceNo}">HD</b> · Ngày: <span th:text="${@fmt.dateTime(invoice.issuedAt)}"></span></div>
+    </div>
+
+    <table>
+        <tr><td style="width: 30%;">Khách hàng:</td><td><b th:text="${invoice.order.customer.fullName}"></b></td></tr>
+        <tr><td>Điện thoại:</td><td th:text="${invoice.order.customer.phone}"></td></tr>
+        <tr th:if="${invoice.order.shippingAddress}"><td>Giao đến:</td><td th:text="${invoice.order.shippingAddress}"></td></tr>
+        <tr><td>Mã đơn hàng:</td><td th:text="${invoice.order.code}"></td></tr>
+    </table>
+
+    <table class="items">
+        <thead>
+        <tr><th>#</th><th>Sản phẩm</th><th class="right">SL</th><th class="right">Đơn giá</th><th class="right">Thành tiền</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="d, st : ${invoice.order.details}">
+            <td th:text="${st.count}">1</td>
+            <td th:text="${d.product.name}">Tên</td>
+            <td class="right" th:text="${d.quantity}">1</td>
+            <td class="right" th:text="${@fmt.money(d.unitPrice)}"></td>
+            <td class="right" th:text="${@fmt.money(d.lineTotal)}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr><td class="right" style="width: 65%;">Tiền hàng:</td><td class="right" th:text="${@fmt.money(invoice.subtotal)}"></td></tr>
+        <tr th:if="${invoice.discount.signum() > 0}"><td class="right">Giảm giá:</td><td class="right" th:text="'- ' + ${@fmt.money(invoice.discount)}"></td></tr>
+        <tr th:if="${invoice.vatRate.signum() > 0}"><td class="right" th:text="'VAT (' + ${@fmt.plain(invoice.vatRate)} + '%):'">VAT</td>
+            <td class="right" th:text="${@fmt.money(invoice.vatAmount)}"></td></tr>
+        <tr class="grand"><td class="right">TỔNG THANH TOÁN:</td><td class="right" th:text="${@fmt.money(invoice.total)}"></td></tr>
+        <tr><td class="right">Hình thức thanh toán:</td><td class="right" th:text="${invoice.paymentMethod.label}"></td></tr>
+    </table>
+
+    <div class="center">
+        <span class="stamp" th:classappend="${invoice.paid} ? 'paid' : 'unpaid'" th:text="${invoice.paymentStatus.label}"></span>
+        <p class="muted" th:text="'Nhân viên: ' + ${invoice.issuedBy.fullName}"></p>
+        <p>Cảm ơn quý khách và hẹn gặp lại!</p>
+        <p class="muted" style="font-size: 10px;">Hóa đơn bán hàng nội bộ — không thay thế hóa đơn điện tử theo quy định thuế.</p>
+    </div>
+</div>
+</body>
+</html>

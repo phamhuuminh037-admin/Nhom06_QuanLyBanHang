@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đăng nhập')}"></head>
+<body>
+<div class="login-wrapper">
+    <div class="card p-4" style="width: 380px;">
+        <div class="text-center mb-3">
+            <i class="bi bi-shop fs-1 text-primary"></i>
+            <h1 class="h4 mt-2" th:text="${shopName}">Cửa hàng</h1>
+            <p class="text-muted small mb-0">Hệ thống quản lý bán hàng</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger py-2 small">
+            Sai tên đăng nhập/mật khẩu, hoặc tài khoản đã bị khóa.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success py-2 small">Bạn đã đăng xuất.</div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="username">Tên đăng nhập</label>
+                <input class="form-control" id="username" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Mật khẩu</label>
+                <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

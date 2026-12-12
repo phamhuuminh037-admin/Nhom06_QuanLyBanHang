@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Khách hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4" style="max-width: 760px;">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="card p-4">
+        <h1 class="page-title mb-3" th:text="${form.id == null} ? 'Thêm khách hàng' : 'Sửa thông tin khách hàng'">Khách hàng</h1>
+        <div th:if="${returnTo == 'order'}" class="alert alert-info py-2 small">
+            Lưu xong, khách hàng này sẽ được chọn cho đơn đang lập.
+        </div>
+        <form th:action="@{/customers/save}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" name="returnTo" th:value="${returnTo}">
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label">Họ tên *</label>
+                    <input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Số điện thoại *</label>
+                    <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" inputmode="numeric">
+                    <div class="invalid-feedback" th:errors="*{phone}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" th:field="*{email}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Ghi chú</label>
+                    <input class="form-control" th:field="*{note}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{note}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Địa chỉ</label>
+                    <input class="form-control" th:field="*{address}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{address}"></div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Lưu</button>
+                <a class="btn btn-outline-secondary"
+                   th:href="${returnTo == 'order'} ? @{/orders/new} : (${form.id == null} ? @{/customers} : @{/customers/{id}(id=${form.id})})">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

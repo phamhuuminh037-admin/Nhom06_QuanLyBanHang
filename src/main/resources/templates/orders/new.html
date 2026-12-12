@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Lập đơn hàng')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container-fluid py-4">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="page-title">Lập đơn hàng</h1>
+        <form th:if="${draft.hasCustomer() or !draft.isEmpty()}" th:action="@{/orders/new/clear}" method="post">
+            <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Hủy toàn bộ đơn đang lập?')">
+                <i class="bi bi-trash"></i> Hủy đơn đang lập</button>
+        </form>
+    </div>
+
+    <div class="row g-3">
+        <!-- ============ CỘT TRÁI: chọn khách + thêm sản phẩm ============ -->
+        <div class="col-lg-5">
+            <!-- Bước 1: khách hàng -->
+            <div class="card mb-3">
+                <div class="card-header bg-white fw-semibold">1. Khách hàng</div>
+                <div class="card-body">
+                    <div th:if="${draft.hasCustomer()}" class="alert alert-primary py-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-person-check"></i>
+                            <b th:text="${draft.customerName}">Tên</b> · <span th:text="${draft.customerPhone}">SĐT</span>
+                        </div>
+                        <span class="small text-muted">Tìm bên dưới để đổi khách</span>
+                    </div>
+                    <form th:action="@{/orders/new}" method="get" class="d-flex gap-2">
+                        <input type="hidden" name="productKeyword" th:value="${productKeyword}">
+                        <input class="form-control" name="customerKeyword" th:value="${customerKeyword}"
+                               placeholder="Nhập SĐT hoặc tên khách" autofocus>
+                        <button class="btn btn-dark"><i class="bi bi-search"></i></button>
+                    </form>
+                    <div th:if="${customerResults != null}" class="mt-2">
+                        <div th:each="c : ${customerResults}" class="d-flex justify-content-between align-items-center border-bottom py-2">
+                            <div>
+                                <div class="fw-semibold" th:text="${c.fullName}">Tên</div>
+                                <div class="small text-muted" th:text="${c.phone} + (${c.address} != null ? ' · ' + ${c.address} : '')">SĐT</div>
+                            </div>
+                            <form th:action="@{/orders/new/customer}" method="post">
+                                <input type="hidden" name="customerId" th:value="${c.id}">
+                                <button class="btn btn-sm btn-outline-primary">Chọn</button>
+                            </form>
+                        </div>
+                        <div th:if="${customerResults.isEmpty()}" class="text-muted small py-2">
+                            Không tìm thấy khách.
+                            <a th:href="@{/customers/new(returnTo='order', phone=${customerKeyword})}">+ Thêm khách hàng mới</a>
+                        </div>
+                    </div>
+                    <div class="mt-2 small">
+                        <a th:href="@{/customers/new(returnTo='order')}"><i class="bi bi-person-plus"></i> Khách mới</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bước 2: sản phẩm -->
+            <div class="card">
+                <div class="card-header bg-white fw-semibold">2. Thêm sản phẩm</div>
+                <div class="card-body">
+                    <form th:action="@{/orders/new}" method="get" class="d-flex gap-2">
+                        <input type="hidden" name="customerKeyword" th:value="${customerKeyword}">
+                        <input class="form-control" name="productKeyword" th:value="${productKeyword}" placeholder="Nhập tên hoặc mã hàng">
+                        <button class="btn btn-dark"><i class="bi bi-search"></i></button>
+                    </form>
+                    <div th:if="${productResults != null}" class="mt-2">
+                        <div th:each="p : ${productResults}" class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2">
+                            <div class="flex-fill">
+                                <div class="fw-semibold" th:text="${p.name}">Tên</div>
+                                <div class="small text-muted">
+                                    <span th:text="${p.sku}">SKU</span> ·
+                                    <span th:text="${@fmt.money(p.price)}">0 ₫</span> ·
+                                    Tồn: <b th:text="${p.stock}" th:classappend="${p.lowStock} ? 'text-danger'">0</b>
+                                </div>
+                            </div>
+                            <form th:if="${p.stock > 0}" th:action="@{/orders/new/items}" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="productId" th:value="${p.id}">
+                                <input type="hidden" name="productKeyword" th:value="${productKeyword}">
+                                <input class="form-control form-control-sm" type="number" name="quantity" value="1" min="1"
+                                       th:max="${p.stock}" style="width: 70px;">
+                                <button class="btn btn-sm btn-success"><i class="bi bi-plus-lg"></i></button>
+                            </form>
+                            <span th:unless="${p.stock > 0}" class="badge text-bg-secondary">Hết hàng</span>
+                        </div>
+                        <div th:if="${productResults.isEmpty()}" class="text-muted small py-2">Không tìm thấy sản phẩm đang bán</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ CỘT PHẢI: giỏ tạm + chốt đơn ============ -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header bg-white fw-semibold">3. Đơn đang lập</div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                        <tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th style="width: 150px;">Số lượng</th>
+                            <th class="text-end">Thành tiền</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="l : ${draft.lines}">
+                            <td>
+                                <div class="fw-semibold" th:text="${l.name}">Tên</div>
+                                <div class="small text-muted"><span th:text="${l.sku}"></span> · tồn <span th:text="${l.stock}"></span></div>
+                            </td>
+                            <td class="money" th:text="${@fmt.money(l.unitPrice)}">0 ₫</td>
+                            <td>
+                                <form th:action="@{/orders/new/items/{id}/update(id=${l.productId})}" method="post" class="d-flex gap-1">
+                                    <input class="form-control form-control-sm" type="number" name="quantity" min="0"
+                                           th:max="${l.stock}" th:value="${l.quantity}">
+                                    <button class="btn btn-sm btn-outline-secondary" title="Cập nhật"><i class="bi bi-arrow-repeat"></i></button>
+                                </form>
+                            </td>
+                            <td class="money fw-semibold" th:text="${@fmt.money(l.lineTotal)}">0 ₫</td>
+                            <td>
+                                <form th:action="@{/orders/new/items/{id}/remove(id=${l.productId})}" method="post">
+                                    <button class="btn btn-sm btn-link text-danger" title="Bỏ khỏi đơn"><i class="bi bi-x-circle"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${draft.isEmpty()}">
+                            <td colspan="5" class="text-center text-muted py-4">Chưa có sản phẩm. Tìm và thêm ở cột bên trái.</td>
+                        </tr>
+                        </tbody>
+                        <tfoot th:unless="${draft.isEmpty()}">
+                        <tr class="table-light">
+                            <th colspan="2">Tạm tính (<span th:text="${draft.totalQuantity}">0</span> sản phẩm)</th>
+                            <th></th>
+                            <th class="money fs-5 text-primary" th:text="${@fmt.money(draft.estimatedTotal)}">0 ₫</th>
+                            <th></th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="card-body border-top">
+                    <form th:action="@{/orders}" th:object="${orderForm}" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Kênh bán</label>
+                                <select class="form-select" th:field="*{channel}" th:errorclass="is-invalid">
+                                    <option th:each="ch : ${channels}" th:value="${ch}" th:text="${ch.label}">Kênh</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{channel}"></div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Địa chỉ giao hàng <span class="text-muted small">(bắt buộc nếu giao hàng)</span></label>
+                                <input class="form-control" th:field="*{shippingAddress}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{shippingAddress}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Ghi chú</label>
+                                <input class="form-control" th:field="*{note}" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{note}"></div>
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Đơn giá và tồn kho được kiểm tra lại từ hệ thống khi lưu.</small>
+                            <button class="btn btn-primary btn-lg" type="submit"
+                                    th:disabled="${!draft.hasCustomer() or draft.isEmpty()}">
+                                <i class="bi bi-check2-circle"></i> Lưu đơn hàng</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

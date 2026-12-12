@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Chi tiết sản phẩm')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragments :: flash}"></div>
+    <div class="mb-3"><a th:href="@{/products}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Danh sách sản phẩm</a></div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <div class="row g-4">
+                    <div class="col-md-5 text-center">
+                        <img th:if="${product.image}" class="product-image-lg" th:src="@{/uploads/{f}(f=${product.image})}" alt="">
+                        <div th:unless="${product.image}" class="bg-light rounded py-5 text-muted"><i class="bi bi-image fs-1"></i><div>Chưa có ảnh</div></div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="text-muted small" th:text="${product.sku}">SKU</div>
+                        <h1 class="h4" th:text="${product.name}">Tên</h1>
+                        <div class="mb-2">
+                            <span class="badge text-bg-light" th:text="${product.category.name}">Loại</span>
+                            <span th:if="${product.active}" class="badge text-bg-success">Đang bán</span>
+                            <span th:unless="${product.active}" class="badge text-bg-secondary">Ngừng kinh doanh</span>
+                        </div>
+                        <div class="fs-4 fw-bold text-primary mb-3" th:text="${@fmt.money(product.price)}">0 ₫</div>
+                        <table class="table table-sm">
+                            <tr><th style="width: 45%;">Tồn kho</th>
+                                <td><b th:text="${product.stock}" th:classappend="${product.lowStock} ? 'text-danger'">0</b>
+                                    <span th:text="${product.unit}">cái</span>
+                                    <span th:if="${product.lowStock}" class="badge text-bg-danger ms-1">Sắp hết</span></td></tr>
+                            <tr><th>Ngưỡng cảnh báo</th><td th:text="${product.minStock}">5</td></tr>
+                            <tr><th>Ngày tạo</th><td th:text="${@fmt.dateTime(product.createdAt)}"></td></tr>
+                            <tr><th>Cập nhật</th><td th:text="${@fmt.dateTime(product.updatedAt)}"></td></tr>
+                        </table>
+                        <p class="text-muted" style="white-space: pre-line;" th:text="${product.description}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" sec:authorize="hasRole('ADMIN')">
+            <div class="card p-3 mb-3">
+                <h2 class="h6">Nhập kho</h2>
+                <form th:action="@{/products/{id}/stock-in(id=${product.id})}" method="post" class="d-flex gap-2">
+                    <input class="form-control" type="number" name="quantity" min="1" max="100000" required placeholder="Số lượng nhập">
+                    <button class="btn btn-success text-nowrap"><i class="bi bi-box-arrow-in-down"></i> Nhập</button>
+                </form>
+                <div class="form-text">Tồn kho chỉ thay đổi qua nhập kho và đơn hàng để số liệu luôn khớp.</div>
+            </div>
+            <div class="card p-3">
+                <h2 class="h6">Thao tác</h2>
+                <a class="btn btn-outline-primary w-100 mb-2" th:href="@{/products/{id}/edit(id=${product.id})}">
+                    <i class="bi bi-pencil"></i> Sửa thông tin</a>
+                <form th:action="@{/products/{id}/toggle(id=${product.id})}" method="post">
+                    <button class="btn w-100" th:classappend="${product.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                            th:text="${product.active} ? 'Ngừng kinh doanh' : 'Mở bán lại'"
+                            onclick="return confirm('Xác nhận thay đổi trạng thái kinh doanh?')">Ngừng</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>
