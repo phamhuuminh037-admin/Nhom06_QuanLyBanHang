@@ -30,6 +30,17 @@ public class Fmt {
         return df.format(value) + " ₫";
     }
 
+    /** Biểu tượng minh họa theo loại sản phẩm, dùng khi sản phẩm chưa có ảnh */
+    public String categoryIcon(String categoryName) {
+        String n = categoryName == null ? "" : categoryName.toLowerCase(Locale.ROOT);
+        if (n.contains("điện thoại")) return "bi-phone";
+        if (n.contains("laptop") || n.contains("máy tính")) return "bi-laptop";
+        if (n.contains("màn hình")) return "bi-display";
+        if (n.contains("mạng")) return "bi-router";
+        if (n.contains("phụ kiện")) return "bi-headphones";
+        return "bi-box-seam";
+    }
+
     /** Số không kèm ký hiệu tiền, dùng cho ô nhập liệu */
     public String plain(BigDecimal value) {
         return value == null ? "" : value.stripTrailingZeros().toPlainString();

@@ -5,41 +5,31 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container-fluid py-4">
     <div th:replace="~{fragments :: flash}"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-head">
         <h1 class="page-title">Khách hàng</h1>
         <a class="btn btn-primary" th:href="@{/customers/new}"><i class="bi bi-person-plus"></i> Thêm khách hàng</a>
     </div>
 
-    <form class="card card-body mb-3" th:action="@{/customers}" method="get">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-6">
-                <label class="form-label small">Tìm theo tên hoặc số điện thoại</label>
-                <input class="form-control" name="keyword" th:value="${keyword}" placeholder="VD: 0901 hoặc Nguyễn">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small">Trạng thái</label>
-                <select class="form-select" name="status">
-                    <option value="active" th:selected="${status == 'active'}">Đang hiển thị</option>
-                    <option value="inactive" th:selected="${status == 'inactive'}">Đã ẩn</option>
-                    <option value="all" th:selected="${status == 'all'}">Tất cả</option>
-                </select>
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-search"></i> Tìm</button>
-                <a class="btn btn-outline-secondary" th:href="@{/customers}"><i class="bi bi-x-lg"></i></a>
-            </div>
-        </div>
-    </form>
-
     <div class="card">
+        <form class="filters" th:action="@{/customers}" method="get">
+            <input class="form-control grow" type="search" name="keyword" th:value="${keyword}"
+                   placeholder="Tìm theo tên hoặc số điện thoại" aria-label="Tìm khách hàng">
+            <select class="form-select" name="status" data-auto aria-label="Trạng thái">
+                <option value="active" th:selected="${status == 'active'}">Đang hiển thị</option>
+                <option value="inactive" th:selected="${status == 'inactive'}">Đã ẩn</option>
+                <option value="all" th:selected="${status == 'all'}">Tất cả</option>
+            </select>
+            <button class="btn btn-light" type="submit"><i class="bi bi-search"></i> Tìm</button>
+            <a class="btn btn-link" th:href="@{/customers}">Xóa lọc</a>
+        </form>
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+            <table class="table table-hover">
+                <thead>
                 <tr><th>Họ tên</th><th>Số điện thoại</th><th>Email</th><th>Địa chỉ</th><th>Ghi chú</th><th></th></tr>
                 </thead>
                 <tbody>
-                <tr th:each="c : ${customers.content}" th:classappend="${!c.active} ? 'table-secondary'">
-                    <td><a class="fw-semibold text-decoration-none" th:href="@{/customers/{id}(id=${c.id})}" th:text="${c.fullName}">Tên</a></td>
+                <tr th:each="c : ${customers.content}" th:classappend="${!c.active} ? 'table-secondary'" th:data-href="@{/customers/{id}(id=${c.id})}">
+                    <td><a class="fw-semibold" th:href="@{/customers/{id}(id=${c.id})}" th:text="${c.fullName}">Tên</a></td>
                     <td th:text="${c.phone}">SĐT</td>
                     <td class="small" th:text="${c.email}"></td>
                     <td class="small" th:text="${c.address}"></td>
@@ -47,17 +37,17 @@
                     <td class="text-end">
                         <form th:if="${c.active}" th:action="@{/orders/new/customer}" method="post" class="d-inline">
                             <input type="hidden" name="customerId" th:value="${c.id}">
-                            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-cart-plus"></i> Lập đơn</button>
+                            <button class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-cart-plus"></i> Lập đơn</button>
                         </form>
                     </td>
                 </tr>
                 <tr th:if="${customers.content.isEmpty()}">
-                    <td colspan="6" class="text-center text-muted py-4">Không tìm thấy khách hàng</td>
+                    <td colspan="6" class="empty"><i class="bi bi-people"></i> Không tìm thấy khách hàng</td>
                 </tr>
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white">
+        <div class="card-footer" th:if="${customers.totalPages > 1}">
             <nav th:replace="~{fragments :: pagination(${customers})}"></nav>
         </div>
     </div>

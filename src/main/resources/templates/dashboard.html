@@ -5,80 +5,86 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container-fluid py-4">
     <div th:replace="~{fragments :: flash}"></div>
-
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-head">
         <h1 class="page-title">Tổng quan</h1>
-        <a class="btn btn-primary" th:href="@{/orders/new}"><i class="bi bi-cart-plus"></i> Lập đơn mới</a>
+        <span class="page-sub">Doanh thu tính theo hóa đơn đã thanh toán</span>
     </div>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <div class="card stat-card p-3">
-                <div class="text-muted small">Doanh thu hôm nay</div>
-                <div class="value text-success" th:text="${@fmt.money(revenueToday)}">0 ₫</div>
-                <div class="small text-muted">Tính theo hóa đơn đã thanh toán</div>
-            </div>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card kpi flex-row"><i class="bi bi-cash-stack"></i>
+                <div><div class="label">Doanh thu hôm nay</div>
+                    <div class="value" th:text="${@fmt.money(revenueToday)}">0 ₫</div></div></div>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="card stat-card p-3">
-                <div class="text-muted small">Doanh thu tháng này</div>
-                <div class="value text-primary" th:text="${@fmt.money(revenueMonth)}">0 ₫</div>
-            </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card kpi flex-row"><i class="bi bi-calendar3"></i>
+                <div><div class="label">Doanh thu tháng này</div>
+                    <div class="value" th:text="${@fmt.money(revenueMonth)}">0 ₫</div></div></div>
         </div>
-        <div class="col-6 col-lg-3">
-            <a class="text-decoration-none" th:href="@{/orders(status='PENDING')}">
-                <div class="card stat-card p-3">
-                    <div class="text-muted small">Đơn chờ xác nhận</div>
-                    <div class="value text-warning" th:text="${pendingCount}">0</div>
-                </div>
-            </a>
+        <div class="col-sm-6 col-xl-3">
+            <a class="card kpi flex-row" th:href="@{/orders(status='PENDING')}"><i class="bi bi-hourglass-split"></i>
+                <div><div class="label">Đơn chờ xác nhận</div>
+                    <div class="value" th:text="${pendingCount}">0</div></div></a>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="card stat-card p-3">
-                <div class="text-muted small">Sản phẩm sắp hết hàng</div>
-                <div class="value text-danger" th:text="${lowStock.size()}">0</div>
-            </div>
+        <div class="col-sm-6 col-xl-3">
+            <a class="card kpi flex-row" href="#low-stock"><i class="bi bi-exclamation-triangle"></i>
+                <div><div class="label">Sản phẩm sắp hết</div>
+                    <div class="value" th:text="${lowStock.size()}">0</div></div></a>
         </div>
     </div>
 
     <div class="row g-3">
-        <div class="col-lg-5">
-            <div class="card">
-                <div class="card-header bg-white fw-semibold">Đơn hàng theo trạng thái</div>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item d-flex justify-content-between" th:each="s : ${statuses}">
-                        <a class="text-decoration-none" th:href="@{/orders(status=${s})}">
-                            <span th:replace="~{fragments :: orderStatus(${s})}"></span>
-                        </a>
-                        <b th:text="${statusCounts.get(s)}">0</b>
-                    </li>
-                </ul>
+        <div class="col-xxl-8">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">Đơn hàng mới nhất
+                    <a class="fw-normal" th:href="@{/orders}">Xem tất cả</a></div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày lập</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                        <tbody>
+                        <tr th:each="o : ${recentOrders}" th:data-href="@{/orders/{id}(id=${o.id})}">
+                            <td class="text-nowrap"><a class="fw-semibold" th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.code}">DH</a></td>
+                            <td th:text="${o.customer.fullName}">Khách</td>
+                            <td class="text-nowrap" th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                            <td class="money fw-semibold" th:text="${@fmt.money(o.totalAmount)}"></td>
+                            <td><span th:replace="~{fragments :: orderStatus(${o.status})}"></span></td>
+                        </tr>
+                        <tr th:if="${recentOrders.isEmpty()}"><td colspan="5" class="empty"><i class="bi bi-receipt"></i>
+                            Chưa có đơn hàng nào. <a th:href="@{/orders/new}">Lập đơn đầu tiên</a></td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        <div class="col-lg-7">
-            <div class="card">
-                <div class="card-header bg-white fw-semibold">
-                    <i class="bi bi-exclamation-triangle text-danger"></i> Cảnh báo tồn kho
+        <div class="col-xxl-4">
+            <div class="card h-100">
+                <div class="card-header">Đơn hàng theo trạng thái</div>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3"
+                       th:each="s : ${statuses}" th:href="@{/orders(status=${s})}">
+                        <span th:replace="~{fragments :: orderStatus(${s})}"></span><b th:text="${statusCounts.get(s)}">0</b></a>
                 </div>
+            </div>
+        </div>
+        <div class="col-12" id="low-stock" style="scroll-margin-top: 70px;">
+            <div class="card">
+                <div class="card-header">Sản phẩm sắp hết hàng</div>
                 <div class="table-responsive">
-                    <table class="table table-sm mb-0">
-                        <thead class="table-light">
-                        <tr><th>Mã hàng</th><th>Sản phẩm</th><th class="text-end">Tồn</th><th class="text-end">Ngưỡng</th><th></th></tr>
-                        </thead>
+                    <table class="table table-hover">
+                        <thead><tr><th>Sản phẩm</th><th class="text-end">Tồn kho</th><th class="text-end">Ngưỡng cảnh báo</th><th></th></tr></thead>
                         <tbody>
-                        <tr th:each="p : ${lowStock}">
-                            <td th:text="${p.sku}">SKU</td>
-                            <td><a th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Tên</a></td>
-                            <td class="text-end fw-bold" th:classappend="${p.stock == 0} ? 'text-danger'" th:text="${p.stock}">0</td>
+                        <tr th:each="p : ${lowStock}" th:data-href="@{/products/{id}(id=${p.id})}">
+                            <td><div class="d-flex gap-3 align-items-center">
+                                <th:block th:replace="~{fragments :: picture(${p}, 'thumb')}"></th:block>
+                                <div><a class="fw-semibold" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Tên</a>
+                                    <div class="small text-muted" th:text="${p.sku}">SKU</div></div></div></td>
+                            <td class="text-end fw-bold text-danger" th:text="${p.stock}">0</td>
                             <td class="text-end text-muted" th:text="${p.minStock}">5</td>
-                            <td class="text-end">
-                                <a sec:authorize="hasRole('ADMIN')" class="btn btn-outline-primary btn-sm"
-                                   th:href="@{/products/{id}(id=${p.id})}">Nhập kho</a>
-                            </td>
+                            <td class="text-end"><a sec:authorize="hasRole('ADMIN')" class="btn btn-outline-primary btn-sm"
+                                                    th:href="@{/products/{id}(id=${p.id})}">Nhập kho</a></td>
                         </tr>
-                        <tr th:if="${lowStock.isEmpty()}">
-                            <td colspan="5" class="text-center text-muted py-3">Không có sản phẩm nào sắp hết hàng</td>
-                        </tr>
+                        <tr th:if="${lowStock.isEmpty()}"><td colspan="4" class="empty"><i class="bi bi-check2-circle"></i>
+                            Không có sản phẩm nào sắp hết hàng</td></tr>
                         </tbody>
                     </table>
                 </div>

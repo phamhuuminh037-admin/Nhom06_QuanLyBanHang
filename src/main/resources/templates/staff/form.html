@@ -3,34 +3,34 @@
 <head th:replace="~{fragments :: head('Thêm tài khoản')}"></head>
 <body>
 <nav th:replace="~{fragments :: navbar}"></nav>
-<main class="container py-4" style="max-width: 720px;">
+<main class="container py-4 narrow">
     <div th:replace="~{fragments :: flash}"></div>
     <div class="card p-4">
         <h1 class="page-title mb-3">Thêm tài khoản nhân viên</h1>
         <form th:action="@{/staff}" th:object="${form}" method="post" novalidate>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Tên đăng nhập *</label>
+                    <label class="form-label" for="username">Tên đăng nhập *</label>
                     <input class="form-control" th:field="*{username}" th:errorclass="is-invalid" autocomplete="off">
                     <div class="invalid-feedback" th:errors="*{username}"></div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Họ tên *</label>
+                    <label class="form-label" for="fullName">Họ tên *</label>
                     <input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{fullName}"></div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Email</label>
+                    <label class="form-label" for="email">Email</label>
                     <input class="form-control" th:field="*{email}" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{email}"></div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Số điện thoại</label>
+                    <label class="form-label" for="phone">Số điện thoại</label>
                     <input class="form-control" th:field="*{phone}" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{phone}"></div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Mật khẩu tạm *</label>
+                    <label class="form-label" for="password">Mật khẩu tạm *</label>
                     <input class="form-control" type="text" th:field="*{password}" th:errorclass="is-invalid" autocomplete="off">
                     <div class="invalid-feedback" th:errors="*{password}"></div>
                     <div class="form-text">Nhân viên bắt buộc đổi ở lần đăng nhập đầu.</div>
@@ -44,7 +44,7 @@
             </div>
             <div class="mt-4 d-flex gap-2">
                 <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Tạo tài khoản</button>
-                <a class="btn btn-outline-secondary" th:href="@{/staff}">Quay lại</a>
+                <a class="btn btn-light" th:href="@{/staff}">Quay lại</a>
             </div>
         </form>
     </div>

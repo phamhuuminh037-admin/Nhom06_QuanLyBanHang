@@ -7,98 +7,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | ' + (${shopName} ?: 'Quản lý bán hàng')">Quản lý bán hàng</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css(v=2)}">
 </head>
 
-<!-- ============ THANH MENU ============ -->
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-semibold" th:href="@{/dashboard}">
-            <i class="bi bi-shop"></i> <span th:text="${shopName}">Cửa hàng</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath == '/dashboard'} ? 'active'" th:href="@{/dashboard}">
-                        <i class="bi bi-speedometer2"></i> Tổng quan</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath == '/orders/new'} ? 'active'" th:href="@{/orders/new}">
-                        <i class="bi bi-cart-plus"></i> Lập đơn
-                        <span th:if="${draftCount > 0}" class="badge rounded-pill bg-warning text-dark" th:text="${draftCount}">0</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath.startsWith('/orders') and currentPath != '/orders/new'} ? 'active'"
-                       th:href="@{/orders}"><i class="bi bi-receipt"></i> Đơn hàng</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath.startsWith('/invoices')} ? 'active'" th:href="@{/invoices}">
-                        <i class="bi bi-file-earmark-text"></i> Hóa đơn</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath.startsWith('/customers')} ? 'active'" th:href="@{/customers}">
-                        <i class="bi bi-people"></i> Khách hàng</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath.startsWith('/products')} ? 'active'" th:href="@{/products}">
-                        <i class="bi bi-box-seam"></i> Sản phẩm</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${currentPath.startsWith('/categories')} ? 'active'" th:href="@{/categories}">
-                        <i class="bi bi-tags"></i> Loại SP</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                    <a class="nav-link" th:classappend="${currentPath.startsWith('/staff')} ? 'active'" th:href="@{/staff}">
-                        <i class="bi bi-person-badge"></i> Nhân viên</a>
+<!-- ============ KHUNG TRANG: menu trái + thanh trên ============ -->
+<th:block th:fragment="navbar">
+    <aside class="sidebar offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1" aria-label="Menu chính">
+        <div class="inner">
+            <a class="brand" th:href="@{/dashboard}"><i class="bi bi-shop"></i><span th:text="${shopName}">Cửa hàng</span></a>
+
+            <a class="item cta" th:classappend="${currentPath == '/orders/new'} ? 'active'" th:href="@{/orders/new}">
+                <i class="bi bi-cart-plus"></i> Lập đơn mới
+                <span th:if="${draftCount > 0}" class="badge rounded-pill bg-warning text-dark" title="Sản phẩm trong đơn đang lập" th:text="${draftCount}">0</span>
+            </a>
+
+            <div class="group">Bán hàng</div>
+            <a class="item" th:classappend="${currentPath == '/dashboard'} ? 'active'" th:href="@{/dashboard}"><i class="bi bi-grid-1x2"></i> Tổng quan</a>
+            <a class="item" th:classappend="${currentPath.startsWith('/orders') and currentPath != '/orders/new'} ? 'active'" th:href="@{/orders}"><i class="bi bi-receipt"></i> Đơn hàng</a>
+            <a class="item" th:classappend="${currentPath.startsWith('/invoices')} ? 'active'" th:href="@{/invoices}"><i class="bi bi-file-earmark-text"></i> Hóa đơn</a>
+            <a class="item" th:classappend="${currentPath.startsWith('/customers')} ? 'active'" th:href="@{/customers}"><i class="bi bi-people"></i> Khách hàng</a>
+
+            <div class="group">Hàng hóa</div>
+            <a class="item" th:classappend="${currentPath.startsWith('/products')} ? 'active'" th:href="@{/products}"><i class="bi bi-box-seam"></i> Sản phẩm</a>
+            <a class="item" th:classappend="${currentPath.startsWith('/categories')} ? 'active'" th:href="@{/categories}"><i class="bi bi-tags"></i> Loại sản phẩm</a>
+
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <div class="group">Hệ thống</div>
+                <a class="item" th:classappend="${currentPath.startsWith('/staff')} ? 'active'" th:href="@{/staff}"><i class="bi bi-person-badge"></i> Nhân viên</a>
+            </th:block>
+        </div>
+    </aside>
+
+    <header class="topbar">
+        <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Mở menu">
+            <i class="bi bi-list"></i></button>
+        <form class="find" th:action="@{/orders}" method="get" role="search">
+            <i class="bi bi-search"></i>
+            <input class="form-control" name="keyword" placeholder="Tìm đơn: mã đơn, tên hoặc SĐT khách" aria-label="Tìm đơn hàng">
+        </form>
+        <div class="dropdown ms-auto" sec:authorize="isAuthenticated()">
+            <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">a</span>
+                <span class="d-none d-sm-block lh-sm">
+                    <span class="fw-semibold" sec:authentication="name">user</span><br>
+                    <small class="text-muted" sec:authorize="hasRole('ADMIN')">Quản lý</small>
+                    <small class="text-muted" sec:authorize="!hasRole('ADMIN')">Nhân viên</small>
+                </span>
+                <i class="bi bi-chevron-down small"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" th:href="@{/account/password}"><i class="bi bi-key me-2"></i>Đổi mật khẩu</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                    </form>
                 </li>
             </ul>
-            <div class="dropdown" sec:authorize="isAuthenticated()">
-                <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle"></i> <span sec:authentication="name">user</span>
-                    <span class="badge bg-info text-dark ms-1" sec:authorize="hasRole('ADMIN')">Quản lý</span>
-                    <span class="badge bg-secondary ms-1" sec:authorize="hasRole('STAFF')">Nhân viên</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" th:href="@{/account/password}"><i class="bi bi-key"></i> Đổi mật khẩu</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <form th:action="@{/logout}" method="post">
-                            <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
-                        </form>
-                    </li>
-                </ul>
-            </div>
         </div>
-    </div>
-</nav>
+    </header>
+</th:block>
 
-<!-- ============ THÔNG BÁO ============ -->
-<div th:fragment="flash">
-    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle"></i> <span th:text="${success}">OK</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<!-- ============ THÔNG BÁO NỔI ============ -->
+<div th:fragment="flash" class="flash-wrap">
+    <div th:if="${success}" class="alert alert-success alert-dismissible" role="status">
+        <i class="bi bi-check-circle-fill me-1"></i> <span th:text="${success}">OK</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
     </div>
-    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Lỗi</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-1"></i> <span th:text="${error}">Lỗi</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
     </div>
 </div>
 
+<!-- ============ ẢNH SẢN PHẨM (chưa có ảnh thì hiện biểu tượng theo loại) ============ -->
+<th:block th:fragment="picture(p, cls)">
+    <img th:if="${p.image}" th:class="${cls}" th:src="@{/uploads/{f}(f=${p.image})}" alt="" loading="lazy">
+    <span th:unless="${p.image}" th:class="${cls + (cls == 'photo' ? ' photo-icon' : ' thumb-icon')}"><i class="bi" th:classappend="${@fmt.categoryIcon(p.category.name)}"></i></span>
+</th:block>
+
 <!-- ============ PHÂN TRANG (p: Page<?>) ============ -->
-<nav th:fragment="pagination(p)" th:if="${p.totalPages > 1}" class="d-flex justify-content-between align-items-center">
+<nav th:fragment="pagination(p)" th:if="${p.totalPages > 1}" class="d-flex flex-wrap gap-2 justify-content-between align-items-center" aria-label="Phân trang">
     <small class="text-muted">
         Trang <b th:text="${p.number + 1}">1</b>/<span th:text="${p.totalPages}">1</span>
-        · <span th:text="${p.totalElements}">0</span> bản ghi
+        · <span th:text="${p.totalElements}">0</span> kết quả
     </small>
     <ul class="pagination pagination-sm mb-0">
         <li class="page-item" th:classappend="${p.first} ? 'disabled'">
-            <a class="page-link" th:href="@{${pageBase + (p.number - 1)}}">&laquo;</a>
+            <a class="page-link" aria-label="Trang trước" th:href="@{${pageBase + (p.number - 1)}}">&laquo;</a>
         </li>
         <th:block th:each="i : ${#numbers.sequence(0, p.totalPages - 1)}">
             <li class="page-item" th:if="${i == 0 or i == p.totalPages - 1 or (i >= p.number - 2 and i <= p.number + 2)}"
@@ -107,20 +106,34 @@
             </li>
         </th:block>
         <li class="page-item" th:classappend="${p.last} ? 'disabled'">
-            <a class="page-link" th:href="@{${pageBase + (p.number + 1)}}">&raquo;</a>
+            <a class="page-link" aria-label="Trang sau" th:href="@{${pageBase + (p.number + 1)}}">&raquo;</a>
         </li>
     </ul>
 </nav>
 
 <!-- ============ NHÃN TRẠNG THÁI ĐƠN ============ -->
-<span th:fragment="orderStatus(s)" class="badge" th:classappend="'text-bg-' + ${s.badge}" th:text="${s.label}">Trạng thái</span>
+<span th:fragment="orderStatus(s)" class="tag" th:classappend="'tag-' + ${s.badge}" th:text="${s.label}">Trạng thái</span>
 
-<!-- ============ CHÂN TRANG + JS ============ -->
+<!-- ============ CHÂN TRANG + HỘP XÁC NHẬN + JS ============ -->
 <th:block th:fragment="scripts">
-    <footer class="text-center text-muted small py-3 mt-4 border-top">
-        Đồ án Phát triển ứng dụng với J2EE · Nhóm 6 · HUTECH
-    </footer>
+    <footer class="app">Đồ án Phát triển ứng dụng với J2EE · Nhóm 6 · HUTECH</footer>
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h2 class="modal-title h5" id="confirmTitle">Xác nhận thao tác</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Quay lại</button>
+                    <button type="button" class="btn btn-primary" data-ok>Đồng ý</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js(v=2)}"></script>
 </th:block>
 
 </body>

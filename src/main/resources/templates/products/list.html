@@ -5,86 +5,68 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container-fluid py-4">
     <div th:replace="~{fragments :: flash}"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-head">
         <h1 class="page-title">Sản phẩm</h1>
         <a sec:authorize="hasRole('ADMIN')" class="btn btn-primary" th:href="@{/products/new}">
             <i class="bi bi-plus-lg"></i> Thêm sản phẩm</a>
     </div>
 
-    <!-- Bộ lọc: GET để giữ điều kiện trên URL khi chuyển trang -->
-    <form class="card card-body mb-3" th:action="@{/products}" method="get">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label class="form-label small">Tìm theo tên hoặc mã hàng</label>
-                <input class="form-control" name="keyword" th:value="${keyword}" placeholder="VD: iPhone, DT-SS...">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small">Loại</label>
-                <select class="form-select" name="categoryId">
-                    <option value="">Tất cả</option>
-                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
-                            th:selected="${c.id == categoryId}">Loại</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small">Trạng thái</label>
-                <select class="form-select" name="status">
-                    <option value="active" th:selected="${status == 'active'}">Đang bán</option>
-                    <option value="inactive" th:selected="${status == 'inactive'}">Ngừng bán</option>
-                    <option value="all" th:selected="${status == 'all'}">Tất cả</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small">Sắp xếp</label>
-                <select class="form-select" name="sort">
-                    <option value="newest" th:selected="${sort == 'newest'}">Mới nhất</option>
-                    <option value="name" th:selected="${sort == 'name'}">Tên A–Z</option>
-                    <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá tăng dần</option>
-                    <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá giảm dần</option>
-                    <option value="stock_asc" th:selected="${sort == 'stock_asc'}">Tồn kho ít nhất</option>
-                </select>
-            </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-search"></i> Lọc</button>
-                <a class="btn btn-outline-secondary" th:href="@{/products}" title="Xóa bộ lọc"><i class="bi bi-x-lg"></i></a>
-            </div>
-        </div>
-    </form>
-
     <div class="card">
+        <!-- Bộ lọc: GET để giữ điều kiện trên URL khi chuyển trang -->
+        <form class="filters" th:action="@{/products}" method="get">
+            <input class="form-control grow" type="search" name="keyword" th:value="${keyword}"
+                   placeholder="Tìm theo tên hoặc mã hàng" aria-label="Tìm sản phẩm">
+            <select class="form-select" name="categoryId" data-auto aria-label="Loại sản phẩm">
+                <option value="">Tất cả loại</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${c.id == categoryId}">Loại</option>
+            </select>
+            <select class="form-select" name="status" data-auto aria-label="Trạng thái kinh doanh">
+                <option value="active" th:selected="${status == 'active'}">Đang bán</option>
+                <option value="inactive" th:selected="${status == 'inactive'}">Ngừng bán</option>
+                <option value="all" th:selected="${status == 'all'}">Tất cả trạng thái</option>
+            </select>
+            <select class="form-select" name="sort" data-auto aria-label="Sắp xếp">
+                <option value="newest" th:selected="${sort == 'newest'}">Mới nhất</option>
+                <option value="name" th:selected="${sort == 'name'}">Tên A–Z</option>
+                <option value="price_asc" th:selected="${sort == 'price_asc'}">Giá tăng dần</option>
+                <option value="price_desc" th:selected="${sort == 'price_desc'}">Giá giảm dần</option>
+                <option value="stock_asc" th:selected="${sort == 'stock_asc'}">Tồn kho ít nhất</option>
+            </select>
+            <button class="btn btn-light" type="submit"><i class="bi bi-search"></i> Tìm</button>
+            <a class="btn btn-link" th:href="@{/products}">Xóa lọc</a>
+        </form>
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                <tr><th></th><th>Mã hàng</th><th>Tên sản phẩm</th><th>Loại</th>
+            <table class="table table-hover">
+                <thead>
+                <tr><th>Sản phẩm</th><th>Loại</th>
                     <th class="text-end">Giá bán</th><th class="text-end">Tồn kho</th><th>Trạng thái</th></tr>
                 </thead>
                 <tbody>
-                <tr th:each="p : ${products.content}">
-                    <td style="width: 60px;">
-                        <img th:if="${p.image}" class="product-thumb" th:src="@{/uploads/{f}(f=${p.image})}" alt="">
-                        <span th:unless="${p.image}" class="product-thumb-placeholder"><i class="bi bi-image"></i></span>
-                    </td>
-                    <td class="text-muted small" th:text="${p.sku}">SKU</td>
-                    <td><a class="fw-semibold text-decoration-none" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Tên</a></td>
+                <tr th:each="p : ${products.content}" th:data-href="@{/products/{id}(id=${p.id})}">
+                    <td><div class="d-flex gap-3 align-items-center">
+                        <th:block th:replace="~{fragments :: picture(${p}, 'thumb')}"></th:block>
+                        <div><a class="fw-semibold" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">Tên</a>
+                            <div class="small text-muted" th:text="${p.sku}">SKU</div></div></div></td>
                     <td th:text="${p.category.name}">Loại</td>
                     <td class="money" th:text="${@fmt.money(p.price)}">0 ₫</td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
                         <span th:text="${p.stock}" th:classappend="${p.lowStock} ? 'text-danger fw-bold'">0</span>
                         <span class="text-muted small" th:text="${p.unit}">cái</span>
                         <i th:if="${p.lowStock}" class="bi bi-exclamation-triangle-fill text-danger" title="Sắp hết hàng"></i>
                     </td>
                     <td>
-                        <span th:if="${p.active}" class="badge text-bg-success">Đang bán</span>
-                        <span th:unless="${p.active}" class="badge text-bg-secondary">Ngừng bán</span>
+                        <span th:if="${p.active}" class="tag tag-success">Đang bán</span>
+                        <span th:unless="${p.active}" class="tag">Ngừng bán</span>
                     </td>
                 </tr>
                 <tr th:if="${products.content.isEmpty()}">
-                    <td colspan="7" class="text-center text-muted py-4">Không tìm thấy sản phẩm phù hợp</td>
+                    <td colspan="5" class="empty"><i class="bi bi-box-seam"></i> Không tìm thấy sản phẩm phù hợp</td>
                 </tr>
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white">
+        <div class="card-footer" th:if="${products.totalPages > 1}">
             <nav th:replace="~{fragments :: pagination(${products})}"></nav>
         </div>
     </div>

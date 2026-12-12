@@ -22,12 +22,14 @@
         .stamp { display: inline-block; border: 2px solid; padding: 2px 8px; font-weight: bold; margin-top: 6px; }
         .paid { color: #198754; } .unpaid { color: #dc3545; }
         .toolbar { text-align: center; margin: 12px; }
+        .toolbar button { font: 600 14px "Segoe UI", Arial, sans-serif; padding: 9px 18px; border-radius: 8px; border: 1px solid #cfd7e2; background: #fff; cursor: pointer; }
+        .toolbar button:first-child { background: #0b63ce; border-color: #0b63ce; color: #fff; }
         @media print { .toolbar { display: none; } }
     </style>
 </head>
 <body>
 <div class="toolbar">
-    <button onclick="window.print()">🖨 In hóa đơn</button>
+    <button onclick="window.print()">In hóa đơn</button>
     <button onclick="window.close()">Đóng</button>
 </div>
 

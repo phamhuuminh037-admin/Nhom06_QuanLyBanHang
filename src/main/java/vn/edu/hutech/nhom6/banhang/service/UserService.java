@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hutech.nhom6.banhang.dto.ChangePasswordForm;
+import vn.edu.hutech.nhom6.banhang.dto.StaffEditForm;
 import vn.edu.hutech.nhom6.banhang.dto.StaffForm;
 import vn.edu.hutech.nhom6.banhang.entity.Role;
 import vn.edu.hutech.nhom6.banhang.entity.User;
@@ -20,11 +21,14 @@ public class UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SessionService sessionService;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder,
+                       SessionService sessionService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sessionService = sessionService;
     }
 
     public User getByUsername(String username) {
@@ -52,8 +56,7 @@ public class UserService {
         if (email != null && userRepository.existsByEmailIgnoreCase(email)) {
             throw new BusinessException("Email '" + email + "' đã được dùng cho tài khoản khác");
         }
-        Role role = roleRepository.findByName(form.isAdmin() ? Role.ADMIN : Role.STAFF)
-                .orElseThrow(() -> new IllegalStateException("Thiếu dữ liệu vai trò"));
+        Role role = roleOf(form.isAdmin());
 
         User user = new User();
         user.setUsername(username);
@@ -66,7 +69,40 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    /** Khóa / mở khóa tài khoản. Không xóa để giữ lịch sử đơn hàng, hóa đơn */
+    /**
+     * Quản lý sửa họ tên, email, số điện thoại, vai trò.
+     * Không cho tự bỏ quyền Quản lý của mình, nhờ vậy hệ thống luôn còn ít nhất một quản lý.
+     * Đổi vai trò thì kết thúc phiên đang đăng nhập để quyền mới có hiệu lực ngay.
+     */
+    @Transactional
+    public User updateStaff(Long id, StaffEditForm form, String currentUsername) {
+        User user = getById(id);
+        boolean roleChanged = user.isAdmin() != form.isAdmin();
+        if (roleChanged && user.getUsername().equals(currentUsername)) {
+            throw new BusinessException("Không thể tự thay đổi vai trò của tài khoản đang đăng nhập");
+        }
+        String email = blankToNull(form.getEmail());
+        if (email != null && userRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+            throw new BusinessException("Email '" + email + "' đã được dùng cho tài khoản khác");
+        }
+        user.setFullName(form.getFullName().trim());
+        user.setEmail(email);
+        user.setPhone(blankToNull(form.getPhone()));
+        if (roleChanged) {
+            Role role = roleOf(form.isAdmin());
+            user.getRoles().clear();
+            user.getRoles().add(role);
+            sessionService.expireSessionsOf(user.getUsername());
+        }
+        return user;
+    }
+
+    private Role roleOf(boolean admin) {
+        return roleRepository.findByName(admin ? Role.ADMIN : Role.STAFF)
+                .orElseThrow(() -> new IllegalStateException("Thiếu dữ liệu vai trò"));
+    }
+
+    /** Khóa / mở khóa tài khoản. Không xóa để giữ lịch sử. Khi khóa, phiên đang đăng nhập bị kết thúc ngay */
     @Transactional
     public User toggleEnabled(Long id, String currentUsername) {
         User user = getById(id);
@@ -74,6 +110,9 @@ public class UserService {
             throw new BusinessException("Không thể tự khóa tài khoản đang đăng nhập");
         }
         user.setEnabled(!user.isEnabled());
+        if (!user.isEnabled()) {
+            sessionService.expireSessionsOf(user.getUsername());
+        }
         return user;
     }
 
@@ -86,6 +125,7 @@ public class UserService {
         User user = getById(id);
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setMustChangePassword(true);
+        sessionService.expireSessionsOf(user.getUsername());
     }
 
     @Transactional

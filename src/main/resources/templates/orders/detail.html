@@ -3,90 +3,102 @@
 <head th:replace="~{fragments :: head('Chi tiết đơn hàng')}"></head>
 <body>
 <nav th:replace="~{fragments :: navbar}"></nav>
-<main class="container-fluid py-4">
+<!--/*
+    Các nút chuyển trạng thái lấy từ OrderStatus.nextStatusList(); quy tắc được kiểm tra lại ở OrderService.
+    Biến step chỉ chọn thao tác nào nên làm tiếp theo để hiển thị thành nút chính.
+*/-->
+<main class="container-fluid py-4"
+      th:with="st=${order.status.name()}, delivery=${order.channel.name() != 'STORE'}, paid=${invoice != null and invoice.paid}">
     <div th:replace="~{fragments :: flash}"></div>
-    <div class="mb-3"><a th:href="@{/orders}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Danh sách đơn hàng</a></div>
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <div>
-            <h1 class="page-title d-inline" th:text="'Đơn hàng ' + ${order.code}">Đơn</h1>
-            <span class="ms-2 fs-6" th:replace="~{fragments :: orderStatus(${order.status})}"></span>
+    <div class="mb-2"><a th:href="@{/orders}"><i class="bi bi-arrow-left"></i> Danh sách đơn hàng</a></div>
+    <div class="page-head">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h1 class="page-title" th:text="'Đơn hàng ' + ${order.code}">Đơn</h1>
+            <span th:replace="~{fragments :: orderStatus(${order.status})}"></span>
         </div>
-        <!-- Các nút chuyển trạng thái hợp lệ (quy tắc nằm ở OrderStatus.nextStatuses) -->
-        <div class="d-flex gap-2">
-            <form th:each="next : ${order.status.nextStatusList()}" th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
-                <input type="hidden" name="target" th:value="${next}">
-                <button class="btn"
-                        th:classappend="${next.name() == 'CANCELLED'} ? 'btn-outline-danger' : 'btn-' + ${next.badge}"
-                        th:data-label="${next.label}"
-                        onclick="return confirm('Chuyển đơn sang trạng thái: ' + this.dataset.label + '?')">
-                    <span th:switch="${next.name()}">
-                        <span th:case="'CONFIRMED'"><i class="bi bi-check2-square"></i> Xác nhận đơn (trừ kho)</span>
-                        <span th:case="'SHIPPING'"><i class="bi bi-truck"></i> Bắt đầu giao</span>
-                        <span th:case="'COMPLETED'"><i class="bi bi-flag"></i> Hoàn thành</span>
-                        <span th:case="'CANCELLED'"><i class="bi bi-x-octagon"></i> Hủy đơn</span>
-                    </span>
-                </button>
-            </form>
+        <a th:if="${invoice != null}" class="btn btn-light" target="_blank" th:href="@{/invoices/{id}/print(id=${invoice.id})}">
+            <i class="bi bi-printer"></i> In hóa đơn</a>
+    </div>
+
+    <!-- ============ TIẾN TRÌNH + BƯỚC TIẾP THEO ============ -->
+    <div class="card card-body mb-3" th:if="${st != 'CANCELLED'}"
+         th:with="n=${order.status.ordinal()}, ship=${delivery or st == 'SHIPPING'}, step=${st == 'PENDING' ? 'CONFIRMED' : (st == 'COMPLETED' ? '' : (invoice == null ? 'INVOICE' : (st == 'CONFIRMED' and delivery ? 'SHIPPING' : (paid ? 'COMPLETED' : 'PAY'))))}">
+        <ol class="progress-steps">
+            <li class="done"><span class="dot">1</span>Lập đơn</li>
+            <li th:classappend="${n >= 1} ? 'done'"><span class="dot">2</span>Xác nhận</li>
+            <li th:if="${ship}" th:classappend="${n >= 2} ? 'done'"><span class="dot">3</span>Giao hàng</li>
+            <li th:classappend="${paid} ? 'done'"><span class="dot" th:text="${ship ? 4 : 3}">3</span>Thanh toán</li>
+            <li th:classappend="${n >= 3} ? 'done'"><span class="dot" th:text="${ship ? 5 : 4}">4</span>Hoàn thành</li>
+        </ol>
+
+        <div class="next-step mt-3" th:if="${step != ''}">
+            <div th:switch="${step}">
+                <b>Bước tiếp theo:</b>
+                <span th:case="'CONFIRMED'">kiểm tra lại đơn rồi xác nhận. Tồn kho được trừ ngay khi xác nhận.</span>
+                <span th:case="'INVOICE'">lập hóa đơn cho đơn này.</span>
+                <span th:case="'SHIPPING'">bàn giao hàng cho người giao.</span>
+                <span th:case="'PAY'">thu <b th:text="${@fmt.money(invoice.total)}"></b> của khách rồi bấm Đã thu tiền.</span>
+                <span th:case="'COMPLETED'">khách đã nhận hàng và thanh toán đủ, hoàn thành đơn.</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <!-- Thao tác phụ: các chuyển trạng thái hợp lệ còn lại -->
+                <th:block th:each="next : ${order.status.nextStatusList()}" th:with="target=${next.name()}">
+                    <form th:if="${target != step and !(target == 'COMPLETED' and !paid) and !(target == 'CANCELLED' and paid)}"
+                          th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
+                        <input type="hidden" name="target" th:value="${target}">
+                        <button th:if="${target == 'CANCELLED'}" class="btn btn-light text-danger" data-danger data-ok="Hủy đơn"
+                                th:data-confirm="${order.status.stockDeducted ? 'Hủy đơn này? Hàng được cộng trả lại kho; hóa đơn chưa thanh toán (nếu có) sẽ bị xóa.' : 'Hủy đơn này?'}">Hủy đơn</button>
+                        <button th:unless="${target == 'CANCELLED'}" class="btn btn-light"
+                                th:data-confirm="'Chuyển đơn sang trạng thái: ' + ${next.label} + '?'"
+                                th:text="${target == 'SHIPPING' ? 'Giao hàng' : next.label}">Khác</button>
+                    </form>
+                </th:block>
+                <!-- Thao tác chính -->
+                <a th:if="${step == 'INVOICE'}" class="btn btn-primary" href="#invoice"><i class="bi bi-file-earmark-plus"></i> Lập hóa đơn</a>
+                <form th:if="${step == 'PAY'}" th:action="@{/invoices/{id}/pay(id=${invoice.id})}" method="post">
+                    <button class="btn btn-primary" data-ok="Đã nhận đủ tiền" th:data-confirm="'Xác nhận đã nhận đủ ' + ${@fmt.money(invoice.total)} + '?'">
+                        <i class="bi bi-cash-coin"></i> Đã thu tiền</button>
+                </form>
+                <form th:if="${step == 'CONFIRMED' or step == 'SHIPPING' or step == 'COMPLETED'}" th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
+                    <input type="hidden" name="target" th:value="${step}">
+                    <button class="btn btn-primary" th:text="${step == 'CONFIRMED' ? 'Xác nhận đơn' : (step == 'SHIPPING' ? 'Bắt đầu giao hàng' : 'Hoàn thành đơn')}">Tiếp</button>
+                </form>
+            </div>
         </div>
     </div>
+    <div th:if="${st == 'CANCELLED'}" class="alert alert-secondary">Đơn hàng đã bị hủy, không xử lý tiếp được.</div>
 
     <div class="row g-3">
         <div class="col-lg-8">
-            <!-- Thông tin chung -->
             <div class="card mb-3">
-                <div class="card-body row">
-                    <div class="col-md-6">
-                        <div class="text-muted small">Khách hàng</div>
-                        <a class="fw-semibold" th:href="@{/customers/{id}(id=${order.customer.id})}" th:text="${order.customer.fullName}">Khách</a>
-                        <div th:text="${order.customer.phone}"></div>
-                        <div class="small text-muted mt-2">Địa chỉ giao hàng</div>
-                        <div th:text="${order.shippingAddress} ?: '— (nhận tại quầy)'"></div>
-                    </div>
-                    <div class="col-md-6">
-                        <div><span class="text-muted small">Ngày lập:</span> <span th:text="${@fmt.dateTime(order.createdAt)}"></span></div>
-                        <div><span class="text-muted small">Kênh:</span> <span th:text="${order.channel.label}"></span></div>
-                        <div><span class="text-muted small">Người lập:</span> <span th:text="${order.createdBy.fullName}"></span></div>
-                        <div th:if="${order.note}"><span class="text-muted small">Ghi chú:</span> <span th:text="${order.note}"></span></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dòng hàng -->
-            <div class="card mb-3">
+                <div class="card-header">Sản phẩm</div>
                 <div class="table-responsive">
-                    <table class="table mb-0">
-                        <thead class="table-light">
-                        <tr><th>#</th><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th></tr>
-                        </thead>
+                    <table class="table">
+                        <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th></tr></thead>
                         <tbody>
-                        <tr th:each="d, st : ${order.details}">
-                            <td th:text="${st.count}">1</td>
-                            <td>
-                                <a th:href="@{/products/{id}(id=${d.product.id})}" th:text="${d.product.name}">Tên</a>
-                                <div class="small text-muted" th:text="${d.product.sku}"></div>
-                            </td>
+                        <tr th:each="d : ${order.details}">
+                            <td><div class="d-flex gap-3 align-items-center">
+                                <th:block th:replace="~{fragments :: picture(${d.product}, 'thumb')}"></th:block>
+                                <div><a th:href="@{/products/{id}(id=${d.product.id})}" th:text="${d.product.name}">Tên</a>
+                                    <div class="small text-muted" th:text="${d.product.sku}"></div></div></div></td>
                             <td class="money" th:text="${@fmt.money(d.unitPrice)}"></td>
                             <td class="text-end" th:text="${d.quantity}"></td>
                             <td class="money fw-semibold" th:text="${@fmt.money(d.lineTotal)}"></td>
                         </tr>
                         </tbody>
-                        <tfoot>
-                        <tr class="table-light">
-                            <th colspan="3">Tổng cộng</th>
-                            <th class="text-end" th:text="${order.totalQuantity}"></th>
-                            <th class="money fs-5 text-primary" th:text="${@fmt.money(order.totalAmount)}"></th>
-                        </tr>
-                        </tfoot>
+                        <tfoot><tr>
+                            <td colspan="2" class="fw-semibold border-0">Tổng cộng</td>
+                            <td class="text-end fw-semibold border-0" th:text="${order.totalQuantity}"></td>
+                            <td class="money fs-5 fw-bold text-primary border-0" th:text="${@fmt.money(order.totalAmount)}"></td>
+                        </tr></tfoot>
                     </table>
                 </div>
             </div>
 
-            <!-- Lịch sử trạng thái -->
             <div class="card">
-                <div class="card-header bg-white fw-semibold">Lịch sử xử lý</div>
+                <div class="card-header">Lịch sử xử lý</div>
                 <div class="card-body">
-                    <ul class="timeline mb-0">
+                    <ul class="timeline">
                         <li th:each="h : ${history}">
                             <div>
                                 <span th:if="${h.fromStatus != null}" th:text="${h.fromStatus.label} + ' → '"></span>
@@ -100,65 +112,57 @@
             </div>
         </div>
 
-        <!-- ============ HÓA ĐƠN ============ -->
         <div class="col-lg-4">
-            <div class="card">
-                <div class="card-header bg-white fw-semibold"><i class="bi bi-file-earmark-text"></i> Hóa đơn</div>
+            <div class="card mb-3" id="invoice" style="scroll-margin-top: 74px;">
+                <div class="card-header d-flex justify-content-between align-items-center">Hóa đơn
+                    <span th:if="${invoice != null}" class="tag" th:classappend="'tag-' + ${invoice.paymentStatus.badge}" th:text="${invoice.paymentStatus.label}"></span></div>
                 <div class="card-body">
                     <!-- Đã có hóa đơn -->
-                    <div th:if="${invoice != null}">
-                        <div class="d-flex justify-content-between">
-                            <b th:text="${invoice.invoiceNo}">HD</b>
-                            <span class="badge" th:classappend="'text-bg-' + ${invoice.paymentStatus.badge}" th:text="${invoice.paymentStatus.label}"></span>
-                        </div>
-                        <table class="table table-sm mt-2">
-                            <tr><td>Tiền hàng</td><td class="money" th:text="${@fmt.money(invoice.subtotal)}"></td></tr>
-                            <tr><td>Giảm giá</td><td class="money" th:text="'- ' + ${@fmt.money(invoice.discount)}"></td></tr>
-                            <tr><td th:text="'VAT (' + ${@fmt.plain(invoice.vatRate)} + '%)'">VAT</td><td class="money" th:text="${@fmt.money(invoice.vatAmount)}"></td></tr>
-                            <tr class="fw-bold"><td>Tổng thanh toán</td><td class="money text-primary" th:text="${@fmt.money(invoice.total)}"></td></tr>
-                            <tr><td>Phương thức</td><td class="text-end" th:text="${invoice.paymentMethod.label}"></td></tr>
-                            <tr th:if="${invoice.paidAt}"><td>Thanh toán lúc</td><td class="text-end" th:text="${@fmt.dateTime(invoice.paidAt)}"></td></tr>
-                        </table>
-                        <div class="d-grid gap-2">
-                            <form th:unless="${invoice.paid}" th:action="@{/invoices/{id}/pay(id=${invoice.id})}" method="post">
-                                <button class="btn btn-success w-100" onclick="return confirm('Xác nhận đã nhận đủ tiền?')">
-                                    <i class="bi bi-cash-coin"></i> Xác nhận đã thanh toán</button>
-                            </form>
-                            <a class="btn btn-outline-dark" target="_blank" th:href="@{/invoices/{id}/print(id=${invoice.id})}">
-                                <i class="bi bi-printer"></i> In hóa đơn</a>
-                        </div>
-                    </div>
+                    <table class="table table-sm table-borderless" th:if="${invoice != null}">
+                        <tr><td>Số hóa đơn</td><td class="text-end fw-semibold text-nowrap" th:text="${invoice.invoiceNo}"></td></tr>
+                        <tr><td>Tiền hàng</td><td class="money" th:text="${@fmt.money(invoice.subtotal)}"></td></tr>
+                        <tr th:if="${invoice.discount.signum() > 0}"><td>Giảm giá</td><td class="money" th:text="'- ' + ${@fmt.money(invoice.discount)}"></td></tr>
+                        <tr th:if="${invoice.vatRate.signum() > 0}"><td th:text="'VAT (' + ${@fmt.plain(invoice.vatRate)} + '%)'">VAT</td><td class="money" th:text="${@fmt.money(invoice.vatAmount)}"></td></tr>
+                        <tr class="fw-bold border-top"><td>Tổng thanh toán</td><td class="money text-primary fs-5" th:text="${@fmt.money(invoice.total)}"></td></tr>
+                        <tr><td>Phương thức</td><td class="text-end" th:text="${invoice.paymentMethod.label}"></td></tr>
+                        <tr th:if="${invoice.paidAt}"><td>Thanh toán lúc</td><td class="text-end" th:text="${@fmt.dateTime(invoice.paidAt)}"></td></tr>
+                    </table>
 
                     <!-- Chưa có hóa đơn -->
-                    <div th:if="${invoice == null}">
-                        <div th:if="${order.status.invoiceable}">
-                            <form th:action="@{/invoices/order/{id}(id=${order.id})}" th:object="${invoiceForm}" method="post">
-                                <div class="mb-2">
-                                    <label class="form-label small">Phương thức thanh toán</label>
-                                    <select class="form-select" th:field="*{paymentMethod}">
-                                        <option th:each="m : ${paymentMethods}" th:value="${m}" th:text="${m.label}"></option>
-                                    </select>
-                                </div>
-                                <div class="mb-2">
-                                    <label class="form-label small">Giảm giá (đồng)</label>
-                                    <input class="form-control" type="number" min="0" step="1000" th:field="*{discount}">
-                                </div>
-                                <div class="mb-2">
-                                    <label class="form-label small">Ghi chú</label>
-                                    <input class="form-control" th:field="*{note}">
-                                </div>
-                                <div class="small text-muted mb-2">
-                                    Tiền hàng: <b th:text="${@fmt.money(order.totalAmount)}"></b> · VAT áp dụng: <b th:text="${@fmt.plain(vatRate)} + '%'"></b>
-                                </div>
-                                <button class="btn btn-primary w-100"><i class="bi bi-file-earmark-plus"></i> Lập hóa đơn</button>
-                            </form>
+                    <form th:if="${invoice == null and order.status.invoiceable}" th:action="@{/invoices/order/{id}(id=${order.id})}" th:object="${invoiceForm}" method="post">
+                        <div class="mb-2">
+                            <label class="form-label" for="paymentMethod">Phương thức thanh toán</label>
+                            <select class="form-select" th:field="*{paymentMethod}">
+                                <option th:each="m : ${paymentMethods}" th:value="${m}" th:text="${m.label}"></option>
+                            </select>
                         </div>
-                        <div th:if="${order.status.name() == 'PENDING'}" class="text-muted small">
-                            Xác nhận đơn (trừ kho) trước, sau đó mới lập được hóa đơn.
+                        <div class="mb-2">
+                            <label class="form-label" for="discount">Giảm giá (đồng)</label>
+                            <input class="form-control" type="number" min="0" step="1000" th:field="*{discount}">
                         </div>
-                        <div th:if="${order.status.name() == 'CANCELLED'}" class="text-muted small">Đơn đã hủy — không lập hóa đơn.</div>
-                    </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="note">Ghi chú</label>
+                            <input class="form-control" th:field="*{note}">
+                        </div>
+                        <div class="text-muted mb-2">Tiền hàng <b th:text="${@fmt.money(order.totalAmount)}"></b>, VAT <b th:text="${@fmt.plain(vatRate)} + '%'"></b></div>
+                        <button class="btn btn-primary w-100"><i class="bi bi-file-earmark-plus"></i> Lập hóa đơn</button>
+                    </form>
+                    <div th:if="${st == 'PENDING'}" class="text-muted">Xác nhận đơn trước, sau đó lập hóa đơn tại đây.</div>
+                    <div th:if="${st == 'CANCELLED'}" class="text-muted">Đơn đã hủy nên không lập hóa đơn.</div>
                 </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Thông tin đơn</div>
+                <dl class="card-body info mb-0 pb-1">
+                    <dt>Khách hàng</dt>
+                    <dd><a class="fw-semibold" th:href="@{/customers/{id}(id=${order.customer.id})}" th:text="${order.customer.fullName}">Khách</a>
+                        <div th:text="${order.customer.phone}"></div></dd>
+                    <dt>Kênh bán</dt><dd th:text="${order.channel.label}"></dd>
+                    <dt>Địa chỉ giao hàng</dt><dd th:text="${order.shippingAddress} ?: 'Nhận tại quầy'"></dd>
+                    <dt>Người lập</dt><dd th:text="${order.createdBy.fullName} + ', ' + ${@fmt.dateTime(order.createdAt)}"></dd>
+                    <th:block th:if="${!#strings.isEmpty(order.note)}"><dt>Ghi chú</dt><dd th:text="${order.note}"></dd></th:block>
+                </dl>
             </div>
         </div>
     </div>

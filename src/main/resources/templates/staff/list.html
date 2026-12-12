@@ -5,48 +5,44 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container-fluid py-4">
     <div th:replace="~{fragments :: flash}"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-head">
         <h1 class="page-title">Tài khoản nhân viên</h1>
         <a class="btn btn-primary" th:href="@{/staff/new}"><i class="bi bi-person-plus"></i> Thêm tài khoản</a>
     </div>
 
     <div class="card">
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
+            <table class="table table-hover">
+                <thead>
                 <tr>
                     <th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Liên hệ</th>
-                    <th>Trạng thái</th><th style="width: 360px;">Thao tác</th>
+                    <th>Trạng thái</th><th style="width: 220px;">Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="u : ${users}" th:classappend="${!u.enabled} ? 'table-secondary'">
+                <tr th:each="u : ${users}" th:classappend="${!u.enabled} ? 'table-secondary'" th:data-href="@{/staff/{id}/edit(id=${u.id})}">
                     <td class="fw-semibold" th:text="${u.username}">admin</td>
                     <td th:text="${u.fullName}">Họ tên</td>
-                    <td><span class="badge" th:classappend="${u.admin} ? 'text-bg-info' : 'text-bg-light'" th:text="${u.roleLabel}">Vai trò</span></td>
+                    <td><span class="tag" th:classappend="${u.admin} ? 'tag-primary'" th:text="${u.roleLabel}">Vai trò</span></td>
                     <td class="small">
                         <div th:text="${u.email}"></div>
                         <div th:text="${u.phone}"></div>
                     </td>
                     <td>
-                        <span th:if="${u.enabled}" class="badge text-bg-success">Đang hoạt động</span>
-                        <span th:unless="${u.enabled}" class="badge text-bg-secondary">Đã khóa</span>
-                        <span th:if="${u.mustChangePassword}" class="badge text-bg-warning">Chưa đổi MK tạm</span>
+                        <span th:if="${u.enabled}" class="tag tag-success">Đang hoạt động</span>
+                        <span th:unless="${u.enabled}" class="tag">Đã khóa</span>
+                        <span th:if="${u.mustChangePassword}" class="tag tag-warning">Chưa đổi mật khẩu tạm</span>
                     </td>
                     <td>
-                        <div class="d-flex gap-2" th:unless="${#authentication.name == u.username}">
-                            <form th:action="@{/staff/{id}/toggle(id=${u.id})}" method="post">
-                                <button class="btn btn-sm" th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
+                        <div class="d-flex gap-2 align-items-center">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/staff/{id}/edit(id=${u.id})}">Sửa</a>
+                            <form th:unless="${#authentication.name == u.username}" th:action="@{/staff/{id}/toggle(id=${u.id})}" method="post">
+                                <button class="btn btn-sm text-nowrap" th:classappend="${u.enabled} ? 'btn-outline-danger' : 'btn-outline-success'"
                                         th:text="${u.enabled} ? 'Khóa' : 'Mở khóa'"
-                                        onclick="return confirm('Xác nhận thay đổi trạng thái tài khoản?')">Khóa</button>
+                                        th:data-confirm="${u.enabled ? 'Khóa tài khoản ' + u.username + '? Nhân viên này sẽ bị đăng xuất ngay.' : 'Mở khóa tài khoản ' + u.username + '?'}">Khóa</button>
                             </form>
-                            <form class="d-flex gap-1" th:action="@{/staff/{id}/reset-password(id=${u.id})}" method="post">
-                                <input class="form-control form-control-sm" type="text" name="newPassword"
-                                       placeholder="Mật khẩu tạm mới" minlength="6" required style="width: 150px;">
-                                <button class="btn btn-sm btn-outline-secondary">Đặt lại MK</button>
-                            </form>
+                            <span th:if="${#authentication.name == u.username}" class="text-muted small text-nowrap">Tài khoản của bạn</span>
                         </div>
-                        <span th:if="${#authentication.name == u.username}" class="text-muted small">(tài khoản của bạn)</span>
                     </td>
                 </tr>
                 </tbody>

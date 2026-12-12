@@ -5,56 +5,49 @@
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container-fluid py-4">
     <div th:replace="~{fragments :: flash}"></div>
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-head">
         <h1 class="page-title">Đơn hàng</h1>
         <a class="btn btn-primary" th:href="@{/orders/new}"><i class="bi bi-cart-plus"></i> Lập đơn mới</a>
     </div>
 
-    <form class="card card-body mb-3" th:action="@{/orders}" method="get">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-5">
-                <label class="form-label small">Mã đơn, tên hoặc SĐT khách</label>
-                <input class="form-control" name="keyword" th:value="${keyword}">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label small">Trạng thái</label>
-                <select class="form-select" name="status">
-                    <option value="">Tất cả</option>
-                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == status}">TT</option>
-                </select>
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button class="btn btn-dark flex-fill"><i class="bi bi-search"></i> Lọc</button>
-                <a class="btn btn-outline-secondary" th:href="@{/orders}"><i class="bi bi-x-lg"></i></a>
-            </div>
-        </div>
-    </form>
-
     <div class="card">
+        <div class="tabs">
+            <a th:classappend="${status == null} ? 'active'" th:href="@{/orders(keyword=${keyword})}">Tất cả</a>
+            <a th:each="s : ${statuses}" th:classappend="${s == status} ? 'active'"
+               th:href="@{/orders(status=${s}, keyword=${keyword})}" th:text="${s.label}">TT</a>
+        </div>
+        <form class="filters" th:action="@{/orders}" method="get">
+            <input type="hidden" name="status" th:if="${status != null}" th:value="${status}">
+            <input class="form-control grow" type="search" name="keyword" th:value="${keyword}"
+                   placeholder="Mã đơn, tên hoặc SĐT khách" aria-label="Tìm đơn hàng">
+            <button class="btn btn-light"><i class="bi bi-search"></i> Tìm</button>
+            <a th:if="${status != null or !#strings.isEmpty(keyword)}" class="btn btn-link" th:href="@{/orders}">Xóa lọc</a>
+        </form>
         <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                <tr><th>Mã đơn</th><th>Ngày lập</th><th>Khách hàng</th><th>Kênh</th>
+            <table class="table table-hover">
+                <thead>
+                <tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày lập</th><th>Kênh</th>
                     <th class="text-end">Tổng tiền</th><th>Trạng thái</th><th>Người lập</th></tr>
                 </thead>
                 <tbody>
-                <tr th:each="o : ${orders.content}">
-                    <td><a class="fw-semibold" th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.code}">DH</a></td>
-                    <td th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                <tr th:each="o : ${orders.content}" th:data-href="@{/orders/{id}(id=${o.id})}">
+                    <td class="text-nowrap"><a class="fw-semibold" th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.code}">DH</a></td>
                     <td>
                         <div th:text="${o.customer.fullName}">Khách</div>
                         <div class="small text-muted" th:text="${o.customer.phone}"></div>
                     </td>
+                    <td class="text-nowrap" th:text="${@fmt.dateTime(o.createdAt)}"></td>
                     <td th:text="${o.channel.label}"></td>
                     <td class="money fw-semibold" th:text="${@fmt.money(o.totalAmount)}"></td>
                     <td><span th:replace="~{fragments :: orderStatus(${o.status})}"></span></td>
-                    <td class="small" th:text="${o.createdBy.fullName}"></td>
+                    <td th:text="${o.createdBy.fullName}"></td>
                 </tr>
-                <tr th:if="${orders.content.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Không có đơn hàng</td></tr>
+                <tr th:if="${orders.content.isEmpty()}"><td colspan="7" class="empty"><i class="bi bi-receipt"></i>
+                    Không có đơn hàng nào</td></tr>
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white">
+        <div class="card-footer" th:if="${orders.totalPages > 1}">
             <nav th:replace="~{fragments :: pagination(${orders})}"></nav>
         </div>
     </div>

@@ -5,6 +5,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import vn.edu.hutech.nhom6.banhang.entity.OrderStatus;
 import vn.edu.hutech.nhom6.banhang.service.DashboardService;
 import vn.edu.hutech.nhom6.banhang.service.ProductService;
@@ -34,7 +35,8 @@ public class HomeController {
         return "login";
     }
 
-    @GetMapping("/403")
+    /** Nhận mọi phương thức HTTP: yêu cầu POST bị từ chối quyền cũng được chuyển (forward) tới đây */
+    @RequestMapping("/403")
     public String accessDenied() {
         return "error/403";
     }
@@ -48,6 +50,7 @@ public class HomeController {
         model.addAttribute("revenueToday", dashboardService.revenueToday());
         model.addAttribute("revenueMonth", dashboardService.revenueThisMonth());
         model.addAttribute("lowStock", productService.findLowStock());
+        model.addAttribute("recentOrders", dashboardService.recentOrders());
         return "dashboard";
     }
 }

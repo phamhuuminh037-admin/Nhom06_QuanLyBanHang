@@ -35,6 +35,12 @@ public class OrderDraft implements Serializable {
         return lines;
     }
 
+    /** Số lượng của một sản phẩm đang có trong đơn, 0 nếu chưa có */
+    public int quantityOf(Long productId) {
+        DraftLine line = lines.get(productId);
+        return line == null ? 0 : line.getQuantity();
+    }
+
     public int getTotalQuantity() {
         return lines.values().stream().mapToInt(DraftLine::getQuantity).sum();
     }

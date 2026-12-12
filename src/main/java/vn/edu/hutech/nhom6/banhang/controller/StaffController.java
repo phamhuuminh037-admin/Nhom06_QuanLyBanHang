@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import vn.edu.hutech.nhom6.banhang.dto.StaffEditForm;
 import vn.edu.hutech.nhom6.banhang.dto.StaffForm;
 import vn.edu.hutech.nhom6.banhang.entity.User;
 import vn.edu.hutech.nhom6.banhang.exception.BusinessException;
@@ -53,6 +54,30 @@ public class StaffController {
             model.addAttribute("error", ex.getMessage());
             return "staff/form";
         }
+    }
+
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        User user = userService.getById(id);
+        model.addAttribute("user", user);
+        model.addAttribute("form", StaffEditForm.from(user));
+        return "staff/edit";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String update(@PathVariable Long id, @Valid @ModelAttribute("form") StaffEditForm form, BindingResult result,
+                         Principal principal, Model model, RedirectAttributes ra) {
+        if (!result.hasErrors()) {
+            try {
+                User user = userService.updateStaff(id, form, principal.getName());
+                ra.addFlashAttribute("success", "Đã cập nhật thông tin '" + user.getFullName() + "'");
+                return "redirect:/staff";
+            } catch (BusinessException ex) {
+                model.addAttribute("error", ex.getMessage());
+            }
+        }
+        model.addAttribute("user", userService.getById(id));
+        return "staff/edit";
     }
 
     @PostMapping("/{id}/toggle")

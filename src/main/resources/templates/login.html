@@ -2,31 +2,44 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Đăng nhập')}"></head>
 <body>
-<div class="login-wrapper">
-    <div class="card p-4" style="width: 380px;">
-        <div class="text-center mb-3">
-            <i class="bi bi-shop fs-1 text-primary"></i>
-            <h1 class="h4 mt-2" th:text="${shopName}">Cửa hàng</h1>
-            <p class="text-muted small mb-0">Hệ thống quản lý bán hàng</p>
-        </div>
+<div class="login">
+    <section class="intro">
+        <h1>Bán hàng, tồn kho và hóa đơn ở cùng một nơi</h1>
+        <ul class="list-unstyled mt-3 mb-0">
+            <li><i class="bi bi-cart-check"></i> Chọn hàng, chọn khách và lưu đơn ngay tại quầy</li>
+            <li><i class="bi bi-box-seam"></i> Tồn kho tự trừ khi xác nhận đơn, tự hoàn khi hủy</li>
+            <li><i class="bi bi-printer"></i> Lập và in hóa đơn khổ A5</li>
+        </ul>
+    </section>
+    <div class="box">
+        <div>
+            <div class="fw-semibold text-primary mb-1"><i class="bi bi-shop"></i> <span th:text="${shopName}">Cửa hàng</span></div>
+            <h2 class="h4 mb-4">Đăng nhập</h2>
 
-        <div th:if="${param.error}" class="alert alert-danger py-2 small">
-            Sai tên đăng nhập/mật khẩu, hoặc tài khoản đã bị khóa.
-        </div>
-        <div th:if="${param.logout}" class="alert alert-success py-2 small">Bạn đã đăng xuất.</div>
+            <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">
+                Sai tên đăng nhập hoặc mật khẩu, hoặc tài khoản đã bị khóa.</div>
+            <div th:if="${param.expired}" class="alert alert-warning py-2" role="alert">
+                Phiên đăng nhập đã kết thúc vì tài khoản bị khóa hoặc vừa được đặt lại mật khẩu. Vui lòng đăng nhập lại.</div>
+            <div th:if="${param.logout}" class="alert alert-success py-2" role="status">Bạn đã đăng xuất.</div>
 
-        <form th:action="@{/login}" method="post">
-            <div class="mb-3">
-                <label class="form-label" for="username">Tên đăng nhập</label>
-                <input class="form-control" id="username" name="username" required autofocus autocomplete="username">
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="password">Mật khẩu</label>
-                <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
-            </div>
-            <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</button>
-        </form>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Tên đăng nhập</label>
+                    <input class="form-control form-control-lg fs-6" id="username" name="username" required autofocus autocomplete="username">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Mật khẩu</label>
+                    <div class="input-group">
+                        <input class="form-control form-control-lg fs-6" type="password" id="password" name="password" required autocomplete="current-password">
+                        <button class="btn btn-light" type="button" data-toggle-pass="password" aria-label="Hiện mật khẩu"><i class="bi bi-eye"></i></button>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg w-100" type="submit">Đăng nhập</button>
+            </form>
+            <p class="text-muted small mt-3 mb-0">Quên mật khẩu? Liên hệ quản lý cửa hàng để được đặt lại.</p>
+        </div>
     </div>
 </div>
+<script th:src="@{/js/app.js(v=2)}"></script>
 </body>
 </html>

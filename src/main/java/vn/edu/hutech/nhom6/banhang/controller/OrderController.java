@@ -24,21 +24,27 @@ import java.security.Principal;
 @RequestMapping("/orders")
 public class OrderController {
 
+    /** Số sản phẩm mỗi trang trên lưới bán hàng */
+    private static final int GRID_SIZE = 12;
+
     private final OrderService orderService;
     private final OrderDraftService draftService;
     private final CustomerService customerService;
     private final ProductService productService;
     private final InvoiceService invoiceService;
     private final UserService userService;
+    private final CategoryService categoryService;
 
     public OrderController(OrderService orderService, OrderDraftService draftService, CustomerService customerService,
-                           ProductService productService, InvoiceService invoiceService, UserService userService) {
+                           ProductService productService, InvoiceService invoiceService, UserService userService,
+                           CategoryService categoryService) {
         this.orderService = orderService;
         this.draftService = draftService;
         this.customerService = customerService;
         this.productService = productService;
         this.invoiceService = invoiceService;
         this.userService = userService;
+        this.categoryService = categoryService;
     }
 
     // ===================== Danh sách và chi tiết =====================
@@ -81,16 +87,19 @@ public class OrderController {
     @GetMapping("/new")
     public String newOrder(@RequestParam(defaultValue = "") String customerKeyword,
                            @RequestParam(defaultValue = "") String productKeyword,
+                           @RequestParam(required = false) Long categoryId,
+                           @RequestParam(defaultValue = "0") int page,
                            HttpSession session, Model model) {
         OrderDraft draft = draftService.get(session);
         model.addAttribute("draft", draft);
         if (!customerKeyword.isBlank()) {
             model.addAttribute("customerResults", customerService.search(customerKeyword, true, 0, 8).getContent());
         }
-        if (!productKeyword.isBlank()) {
-            model.addAttribute("productResults",
-                    productService.search(productKeyword, null, true, "name", 0, 10).getContent());
-        }
+        // Lưới sản phẩm luôn hiển thị để nhân viên bấm chọn ngay, không bắt buộc phải tìm
+        model.addAttribute("products",
+                productService.search(productKeyword, categoryId, true, "name", page, GRID_SIZE));
+        model.addAttribute("categories", categoryService.findActive());
+        model.addAttribute("categoryId", categoryId);
         model.addAttribute("customerKeyword", customerKeyword);
         model.addAttribute("productKeyword", productKeyword);
         if (!model.containsAttribute("orderForm")) {
@@ -103,30 +112,60 @@ public class OrderController {
     }
 
     @PostMapping("/new/customer")
-    public String selectCustomer(@RequestParam Long customerId, HttpSession session) {
+    public String selectCustomer(@RequestParam Long customerId,
+                          @RequestParam(defaultValue = "") String productKeyword,
+                          @RequestParam(required = false) Long categoryId,
+                          @RequestParam(defaultValue = "0") int page,
+                          HttpSession session, RedirectAttributes ra) {
         draftService.selectCustomer(session, customerId);
+        keepFilter(ra, productKeyword, categoryId, page);
         return "redirect:/orders/new";
     }
 
     @PostMapping("/new/items")
     public String addItem(@RequestParam Long productId, @RequestParam(defaultValue = "1") int quantity,
                           @RequestParam(defaultValue = "") String productKeyword,
+                          @RequestParam(required = false) Long categoryId,
+                          @RequestParam(defaultValue = "0") int page,
                           HttpSession session, RedirectAttributes ra) {
         draftService.addProduct(session, productId, quantity);
-        ra.addAttribute("productKeyword", productKeyword);
+        keepFilter(ra, productKeyword, categoryId, page);
         return "redirect:/orders/new";
     }
 
     @PostMapping("/new/items/{productId}/update")
-    public String updateItem(@PathVariable Long productId, @RequestParam int quantity, HttpSession session) {
+    public String updateItem(@PathVariable Long productId, @RequestParam int quantity,
+                          @RequestParam(defaultValue = "") String productKeyword,
+                          @RequestParam(required = false) Long categoryId,
+                          @RequestParam(defaultValue = "0") int page,
+                          HttpSession session, RedirectAttributes ra) {
         draftService.updateQuantity(session, productId, quantity);
+        keepFilter(ra, productKeyword, categoryId, page);
         return "redirect:/orders/new";
     }
 
     @PostMapping("/new/items/{productId}/remove")
-    public String removeItem(@PathVariable Long productId, HttpSession session) {
+    public String removeItem(@PathVariable Long productId,
+                          @RequestParam(defaultValue = "") String productKeyword,
+                          @RequestParam(required = false) Long categoryId,
+                          @RequestParam(defaultValue = "0") int page,
+                          HttpSession session, RedirectAttributes ra) {
         draftService.removeProduct(session, productId);
+        keepFilter(ra, productKeyword, categoryId, page);
         return "redirect:/orders/new";
+    }
+
+    /** Giữ nguyên bộ lọc và trang của lưới sản phẩm để nhân viên chọn tiếp sau mỗi thao tác */
+    private static void keepFilter(RedirectAttributes ra, String productKeyword, Long categoryId, int page) {
+        if (!productKeyword.isBlank()) {
+            ra.addAttribute("productKeyword", productKeyword);
+        }
+        if (categoryId != null) {
+            ra.addAttribute("categoryId", categoryId);
+        }
+        if (page > 0) {
+            ra.addAttribute("page", page);
+        }
     }
 
     @PostMapping("/new/clear")
