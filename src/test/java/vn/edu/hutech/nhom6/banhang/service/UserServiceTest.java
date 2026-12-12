@@ -65,7 +65,7 @@ class UserServiceTest {
 
     private static StaffEditForm form(String email, boolean admin) {
         StaffEditForm f = new StaffEditForm();
-        f.setFullName("  Trần Thế Kiệt ");
+        f.setFullName("  Nguyễn Văn An ");
         f.setEmail(email);
         f.setPhone("");
         f.setAdmin(admin);
@@ -74,9 +74,9 @@ class UserServiceTest {
 
     @Test
     void suaThongTin_giuNguyenVaiTro_khongKetThucPhien() {
-        userService.updateStaff(2L, form("kiet@example.com", false), "admin");
-        assertEquals("Trần Thế Kiệt", staff.getFullName());
-        assertEquals("kiet@example.com", staff.getEmail());
+        userService.updateStaff(2L, form("an@example.com", false), "admin");
+        assertEquals("Nguyễn Văn An", staff.getFullName());
+        assertEquals("an@example.com", staff.getEmail());
         assertNull(staff.getPhone());
         verify(sessionService, never()).expireSessionsOf(anyString());
     }

@@ -7,6 +7,7 @@ Dành cho người cài đặt lần đầu, quản lý cửa hàng và nhân vi
 ### Cần có
 - **JDK 21 trở lên**. Kiểm tra bằng lệnh `java -version`.
 - **XAMPP** (MySQL cổng 3306, tài khoản `root` không mật khẩu).
+- **Mã nguồn:** tải tại https://github.com/phamhuuminh037-admin/Nhom06_QuanLyBanHang (nút **Code → Download ZIP**) rồi giải nén, hoặc dùng lệnh `git clone`.
 - **Internet**: lần đầu để tải thư viện, khi dùng để tải Bootstrap, biểu tượng và phông chữ.
 
 ### Các bước
@@ -21,6 +22,15 @@ Dành cho người cài đặt lần đầu, quản lý cửa hàng và nhân vi
 4. Muốn dừng: bấm nút Stop trong IntelliJ, hoặc `Ctrl + C` trong cửa sổ lệnh.
 
 Không cần tạo database hay import file SQL. Lần chạy đầu, ứng dụng tự tạo database `salesdb`, các bảng và dữ liệu mẫu.
+
+### Các cổng sử dụng
+| Thành phần | Cổng | Ghi chú |
+|---|---|---|
+| Ứng dụng quản lý bán hàng | **8081** | Máy chủ Tomcat có sẵn trong ứng dụng, mở tại http://localhost:8081 |
+| MySQL của XAMPP | 3306 | Ứng dụng kết nối đến cổng này |
+| Apache của XAMPP | 80, hoặc cổng đã đổi trong XAMPP (ví dụ 8082) | Chỉ dùng để mở phpMyAdmin, ví dụ http://localhost:8082/phpmyadmin |
+
+Cổng của Apache không ảnh hưởng đến ứng dụng.
 
 ### Đăng nhập lần đầu
 Dùng `admin` / `admin123`. Hệ thống bắt đổi mật khẩu ngay, sau đó chỉ mật khẩu mới dùng được.
@@ -78,7 +88,16 @@ Sau khi lưu, trang đơn hàng luôn có dòng **Bước tiếp theo** kèm m�
 
 ![Quản lý nhân viên](images/nhan-vien.png)
 
-## 5. Lỗi thường gặp
+## 5. Kiểm thử và đóng gói
+Chạy tại thư mục `Nhom06_QuanLyBanHang`:
+
+| Việc | Lệnh | Kết quả |
+|---|---|---|
+| Chạy kiểm thử | `.\mvnw.cmd test` | 22 trường hợp kiểm thử đơn vị |
+| Đóng gói | `.\mvnw.cmd clean package` | Tệp `target/quan-ly-ban-hang.jar` |
+| Chạy tệp đã đóng gói | `java -jar target/quan-ly-ban-hang.jar` | Ứng dụng chạy ở cổng 8081 |
+
+## 6. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|

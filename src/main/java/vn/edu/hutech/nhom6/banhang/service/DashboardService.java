@@ -17,7 +17,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** Số liệu tổng quan cho trang chủ (báo cáo chi tiết làm ở giai đoạn 4) */
+/** Số liệu tổng quan cho trang chủ: doanh thu, số đơn theo trạng thái, hàng sắp hết */
 @Service
 public class DashboardService {
 

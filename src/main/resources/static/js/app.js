@@ -105,7 +105,7 @@
                 customer: customer, channel: channel() && channel().value, address: address.value, note: note.value
             }));
         });
-        // Đã gửi đơn thì quên đi; nếu máy chủ báo lỗi, form được điền lại từ máy chủ
+        // Đã gửi đơn thì xóa dữ liệu nhớ tạm; nếu máy chủ báo lỗi, form được điền lại từ máy chủ
         checkout.addEventListener('submit', () => sessionStorage.removeItem(KEY));
         sync();
     }
