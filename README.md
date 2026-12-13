@@ -1,4 +1,8 @@
-# Hướng dẫn chạy và sử dụng hệ thống quản lý bán hàng
+# Hệ thống quản lý bán hàng
+
+Đồ án học phần Phát triển ứng dụng với J2EE, Nhóm 6: Phạm Hữu Minh và Trần Thế Kiệt. Ứng dụng web cho cửa hàng bán lẻ nhỏ, viết bằng Java 21, Spring Boot 3.3.5, Thymeleaf và MySQL.
+
+**Hướng dẫn chạy và sử dụng**
 
 Dành cho người cài đặt lần đầu, quản lý cửa hàng và nhân viên bán hàng.
 
@@ -35,13 +39,13 @@ Cổng của Apache không ảnh hưởng đến ứng dụng.
 ### Đăng nhập lần đầu
 Dùng `admin` / `admin123`. Hệ thống bắt đổi mật khẩu ngay, sau đó chỉ mật khẩu mới dùng được.
 
-![Trang đăng nhập](images/dang-nhap.png)
+![Trang đăng nhập](docs/images/dang-nhap.png)
 
 ## 2. Bán một đơn hàng
 
 Bấm **Lập đơn mới** ở đầu menu trái.
 
-![Màn hình lập đơn](images/lap-don.png)
+![Màn hình lập đơn](docs/images/lap-don.png)
 
 1. **Chọn sản phẩm:** bấm vào ô sản phẩm để thêm 1 cái vào đơn, bấm tiếp để thêm nữa. Có thể lọc theo loại hoặc tìm theo tên, mã hàng.
 2. **Sửa số lượng:** dùng nút − / + hoặc gõ số. Giảm về 0 hay bấm thùng rác thì bỏ sản phẩm khỏi đơn.
@@ -51,7 +55,7 @@ Bấm **Lập đơn mới** ở đầu menu trái.
 
 Sau khi lưu, trang đơn hàng luôn có dòng **Bước tiếp theo** kèm một nút màu xanh. Cứ bấm nút đó cho đến khi đơn hoàn thành.
 
-![Chi tiết đơn hàng](images/chi-tiet-don.png)
+![Chi tiết đơn hàng](docs/images/chi-tiet-don.png)
 
 | Bước | Nút bấm | Điều xảy ra |
 |---|---|---|
@@ -71,7 +75,7 @@ Sau khi lưu, trang đơn hàng luôn có dòng **Bước tiếp theo** kèm m�
 - **Khách hàng:** bấm vào một khách để xem lịch sử mua và tổng tiền.
 - **Tổng quan:** doanh thu hôm nay, tháng này, đơn chờ xác nhận và sản phẩm sắp hết.
 
-![Trang tổng quan](images/tong-quan.png)
+![Trang tổng quan](docs/images/tong-quan.png)
 
 ## 4. Việc chỉ Quản lý làm được
 
@@ -86,7 +90,7 @@ Sau khi lưu, trang đơn hàng luôn có dòng **Bước tiếp theo** kèm m�
 - Nhân viên nghỉ việc: bấm **Khóa**. Người đó bị đăng xuất ngay trên mọi máy.
 - Nhân viên quên mật khẩu: bấm **Sửa**, nhập mật khẩu tạm mới ở khung bên dưới rồi bấm **Đặt lại mật khẩu**. Các phiên đang mở của người đó cũng kết thúc.
 
-![Quản lý nhân viên](images/nhan-vien.png)
+![Quản lý nhân viên](docs/images/nhan-vien.png)
 
 ## 5. Kiểm thử và đóng gói
 Chạy tại thư mục `Nhom06_QuanLyBanHang`:
