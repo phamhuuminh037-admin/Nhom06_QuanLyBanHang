@@ -25,7 +25,20 @@ Dành cho người cài đặt lần đầu, quản lý cửa hàng và nhân vi
 3. Chờ đến khi hiện dòng `Started QuanLyBanHangApplication`, rồi mở **http://localhost:8081**.
 4. Muốn dừng: bấm nút Stop trong IntelliJ, hoặc `Ctrl + C` trong cửa sổ lệnh.
 
-Không cần tạo database hay import file SQL. Lần chạy đầu, ứng dụng tự tạo database `salesdb`, các bảng và dữ liệu mẫu.
+Không bắt buộc tạo database hay import file SQL: lần chạy đầu, ứng dụng tự tạo database `salesdb`, các bảng và dữ liệu mẫu.
+
+### Script cơ sở dữ liệu
+| File | Nội dung |
+|---|---|
+| `database/salesdb.sql` | Script đầy đủ: tạo database `salesdb`, 10 bảng và dữ liệu mẫu. Import được bằng phpMyAdmin |
+| `src/main/resources/db/migration/` | Các script tạo bảng mà ứng dụng tự chạy khi khởi động (Flyway) |
+| `src/main/resources/db/seed/V1_1__sample_data.sql` | Dữ liệu mẫu: 5 loại sản phẩm, 20 sản phẩm, 6 khách hàng |
+
+Muốn tạo cơ sở dữ liệu trước bằng script: mở phpMyAdmin, chọn **Import**, chọn file `database/salesdb.sql` rồi bấm **Import**. Hoặc chạy lệnh sau tại thư mục dự án:
+```powershell
+cmd /c "C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < database\salesdb.sql"
+```
+Script xóa và tạo lại các bảng nếu database `salesdb` đã có. Đã thử với MariaDB 10.11 (XAMPP) và MySQL 8.0. Sau khi import, chạy ứng dụng như bước 2 và đăng nhập bằng tài khoản ở mục dưới.
 
 ### Các cổng sử dụng
 | Thành phần | Cổng | Ghi chú |
